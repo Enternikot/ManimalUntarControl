@@ -1,0 +1,3478 @@
+{
+ "interchange": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "ZoneIDEAPark,ZoneBearCamp",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneCenter",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZoneTrucks",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneCenter",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF2",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "1,1,1",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSniper",
+    "BossName": "untarSniper",
+    "BossPlayer": false,
+    "BossZone": "ZoneBearCamp",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossKilla",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "ex_interchange_pmc_emercom",
+   "ex_interchange_pmc_auto_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "MallSE,MallNW",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "ex_interchange_pmc_railway",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "MallSE,MallNW",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_interchange_pmc_emercom",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 150,
+    "CountPVE": 150,
+    "EntryPoints": "MallSE,MallNW",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_interchange_pmc_auto",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 7,
+    "CountPVE": 7,
+    "EntryPoints": "MallSE,MallNW",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Strength",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_interchange_pmc_southwest",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "MallSE,MallNW",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_interchange_pmc_north_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   }
+  ]
+ },
+ "lighthouse": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "Zone_Bridge,Zone_TreatmentBeach,Zone_Containers,Zone_LongRoad",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "Zone_DestroyedHouse",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": false,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "Zone_Containers",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 50,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "1,1,1",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSniper",
+    "BossName": "untarSniper",
+    "BossPlayer": false,
+    "BossZone": "Zone_Village",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": false,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "exUsecFree",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "exUsecFree",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "exUsecFree",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "exUsecFree",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "exUsecFree",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossKnight",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossPartisan",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "exUsec",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "Nothern_Checkpoint",
+   " V-Ex_light_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 400,
+    "CountPVE": 400,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 5,
+    "ExfiltrationTimePVE": 5,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "0",
+    "MaxTime": 1200,
+    "MaxTimePVE": 1200,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "EXFIL_Train",
+    "PassageRequirement": "Train",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "TIP IS HARDCODED"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 15,
+    "CountPVE": 15,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Strength",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Alpinist_light",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Nothern_Checkpoint",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "Coastal_South_Road",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Shorl_free_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 250,
+    "CountPVE": 250,
+    "EntryPoints": "Tunnel,North",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": " V-Ex_light",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   }
+  ]
+ },
+ "rezervbase": {
+  "waves": [],
+  "soldiers": [],
+  "others": [],
+  "closedToEnemies": [],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 420,
+    "CountPVE": 420,
+    "EntryPoints": "Common",
+    "EventAvailable": false,
+    "ExfiltrationTime": 5,
+    "ExfiltrationTimePVE": 5,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "0",
+    "MaxTime": 1700,
+    "MaxTimePVE": 1700,
+    "MinTime": 1450,
+    "MinTimePVE": 1450,
+    "Name": "EXFIL_Train",
+    "PassageRequirement": "Train",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "TIP IS HARDCODED"
+   }
+  ]
+ },
+ "sandbox": {
+  "waves": [],
+  "soldiers": [],
+  "others": [],
+  "closedToEnemies": [
+   "Sandbox_VExit_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "Unity_free_exit",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 100,
+    "CountPVE": 100,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Sandbox_VExit",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 5,
+    "CountPVE": 5,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Endurance",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Nakatani_stairs_free_exit",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 6,
+    "ExfiltrationTimePVE": 6,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_groundzero_pmc_underground_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   }
+  ]
+ },
+ "sandbox_high": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneSandbox",
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneSandbox",
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF2",
+    "TriggerName": "botEvent"
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "pmcBotBlackDivSeason"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcBotBlackDivSeason",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "Sandbox_VExit_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "Unity_free_exit",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 200,
+    "CountPVE": 200,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Sandbox_VExit",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 10,
+    "CountPVE": 10,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Endurance",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Nakatani_stairs_free_exit",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "west,east",
+    "ExfiltrationTime": 6,
+    "ExfiltrationTimePVE": 6,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_groundzero_pmc_underground_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   }
+  ]
+ },
+ "shoreline": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "ZoneBusStation,ZoneMeteoStation",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneSanatorium1",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZonePowerStation",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneSanatorium2",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF2",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZonePassClose",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "1,1,1",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSniper",
+    "BossName": "untarSniper",
+    "BossPlayer": false,
+    "BossZone": "ZoneTunnel",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "sentry",
+     "bossPartisan",
+     "pmcBotBlackDivSeason"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "sentry",
+     "bossPartisan",
+     "pmcBotBlackDivSeason"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "sentry",
+     "bossPartisan",
+     "pmcBotBlackDivSeason"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "sentry",
+     "bossPartisan",
+     "pmcBotBlackDivSeason"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossSanitar",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcBotBlackDivSeason",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossKnight",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossPartisan",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "Road to Customs",
+   "Shorl_V-Ex_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 7,
+    "CountPVE": 7,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Intellect",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Tunnel",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 30,
+    "ExfiltrationTimePVE": 30,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "Pier Boat",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 0,
+    "ChancePVE": 0,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "CCP Temporary",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Road to Customs",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 1,
+    "CountPVE": 1,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "6b0c1d4a64f2b83e5e03d3f8",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Lighthouse_pass",
+    "PassageRequirement": "HasItem",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "Road_at_railbridge",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 200,
+    "CountPVE": 200,
+    "EntryPoints": "Riverside,Village",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Shorl_V-Ex",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   }
+  ]
+ },
+ "tarkovstreets": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "ZoneFactory,ZoneSW00",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneHotel_2",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZoneSW00",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneConcordia_1",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF2",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneCard1",
+    "Delay": 0,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF3",
+    "TriggerName": "botEvent"
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossPartisan",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcBotBlackDivSeason",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "E7_car_UN",
+   "E7"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E5_6,E6_1,E1_2",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "E1",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E5_6,E6_1,E1_2",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "E2_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E2_3,E3_4,E4_5",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "E3",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E1_2,E6_1,E2_3,E3_4,E4_5,E5_6",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "E4",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 15,
+    "CountPVE": 15,
+    "EntryPoints": "E2_3,E3_4,E4_5",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Perception",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "E5",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 200,
+    "CountPVE": 200,
+    "EntryPoints": "E1_2,E6_1,E2_3,E3_4,E4_5,E5_6,E6_1",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "E7_car",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_Item"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E1_2,E6_1,E2_3,E3_4,E4_5,E5_6",
+    "EventAvailable": false,
+    "ExfiltrationTime": 6,
+    "ExfiltrationTimePVE": 6,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "E9_sniper",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "E1_2,E6_1,E2_3,E3_4,E4_5,E5_6",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "E7",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": ""
+   }
+  ]
+ },
+ "woods": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "ZoneClearVill,ZoneBigRocks",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZoneRedHouse",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZoneRoad",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "1,1,1",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSniper",
+    "BossName": "untarSniper",
+    "BossPlayer": false,
+    "BossZone": "ZoneRoad",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter",
+     "shooterBTR"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossKojaniy",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcBotBlackDivSeason",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossKnight",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossPartisan",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "UN Roadblock",
+   "South V-Ex_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "ZB-016",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 1,
+    "CountPVE": 1,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "6b0c1d4a64f2b83e5e03d3f8",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "Outskirts",
+    "PassageRequirement": "HasItem",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "UN Roadblock",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "RUAF Gate",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 0,
+    "ChancePVE": 0,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ZB-014",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 150,
+    "CountPVE": 150,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "South V-Ex",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequirementTip": "EXFIL_Item"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "un-sec_vent",
+    "PassageRequirement": "Empty",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "Backpack",
+    "RequirementTip": "EXFIL_tip_backpack"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 7,
+    "CountPVE": 7,
+    "EntryPoints": "House,Old Station",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "Endurance",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "woods_swimmer_exit",
+    "PassageRequirement": "SkillLevel",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequiredSlot": "FirstPrimaryWeapon",
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   }
+  ]
+ },
+ "bigmap": {
+  "waves": [
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarPatrolman",
+    "BossName": "untarPatrolman",
+    "BossPlayer": false,
+    "BossZone": "ZoneCrossRoad,ZoneCustoms",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneDormitory",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF1",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "2,2,2",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSecurity",
+    "BossName": "untarSecurity",
+    "BossPlayer": false,
+    "BossZone": "ZoneCustoms",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneDormitory",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF2",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "3,3,3",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarQRF",
+    "BossName": "untarQRF",
+    "BossPlayer": false,
+    "BossZone": "ZoneScavBase",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": 9999,
+    "TriggerId": "CallUntarQRF3",
+    "TriggerName": "botEvent"
+   },
+   {
+    "BossChance": 100,
+    "BossDifficult": "normal",
+    "BossEscortAmount": "1,1,1",
+    "BossEscortDifficult": "easy",
+    "BossEscortType": "untarSniper",
+    "BossName": "untarSniper",
+    "BossPlayer": false,
+    "BossZone": "ZoneWade",
+    "Delay": 0,
+    "DependKarma": false,
+    "DependKarmaPVE": false,
+    "ForceSpawn": true,
+    "IgnoreMaxBots": true,
+    "RandomTimeSpawn": false,
+    "ShowOnTarkovMap": false,
+    "ShowOnTarkovMapPvE": false,
+    "SpawnMode": [
+     "regular",
+     "pve"
+    ],
+    "Supports": null,
+    "Time": -1,
+    "TriggerId": "",
+    "TriggerName": ""
+   }
+  ],
+  "soldiers": [
+   {
+    "BotRole": "untarPatrolman",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarQRF",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "marksman",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSecurity",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   },
+   {
+    "BotRole": "untarSniper",
+    "AlwaysFriends": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper",
+     "gifter"
+    ],
+    "Neutral": [
+     "exUsec",
+     "infectedScreamer",
+     "pmcUSEC",
+     "pmcBEAR",
+     "bossKnight",
+     "followerBigPipe",
+     "followerBirdEye",
+     "bossPartisan"
+    ],
+    "AlwaysEnemies": [
+     "bossKilla",
+     "bossBoar",
+     "bossBully",
+     "bossGluhar",
+     "bossKojaniy",
+     "bossKolontay",
+     "bossSanitar",
+     "bossTagilla",
+     "bossZryachiy",
+     "followerBully",
+     "assault",
+     "assaultGroup",
+     "sectantPriest",
+     "sectantWarrior",
+     "cursedAssault",
+     "marksman"
+    ],
+    "SavagePlayerBehaviour": "AlwaysEnemies",
+    "UsecPlayerBehaviour": "Warn",
+    "BearPlayerBehaviour": "Warn"
+   }
+  ],
+  "others": [
+   {
+    "BotRole": "pmcBEAR",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "pmcUSEC",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossBully",
+    "AlwaysEnemies": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assault",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "assaultGroup",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "marksman",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   },
+   {
+    "BotRole": "bossPartisan",
+    "Neutral": [
+     "untarPatrolman",
+     "untarQRF",
+     "untarSecurity",
+     "untarSniper"
+    ]
+   }
+  ],
+  "closedToEnemies": [
+   "ex_customs_pmc_crossroads",
+   "ex_customs_pmc_auto_UN"
+  ],
+  "exits": [
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Customs,Boiler Tanks",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_customs_pmc_crossroads",
+    "PassageRequirement": "None",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 1,
+    "CountPVE": 1,
+    "EntryPoints": "Customs,Boiler Tanks",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "6b0c1d4a64f2b83e5e03d3f8",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_customs_pmc_trailerpark",
+    "PassageRequirement": "HasItem",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": "EXFIL_NEED_ITEM {0}"
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Customs,Boiler Tanks",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 905,
+    "MaxTimePVE": 905,
+    "MinTime": 900,
+    "MinTimePVE": 900,
+    "Name": "ex_customs_pmc_zb1011",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 0,
+    "CountPVE": 0,
+    "EntryPoints": "Customs,Boiler Tanks",
+    "EventAvailable": false,
+    "ExfiltrationTime": 8,
+    "ExfiltrationTimePVE": 8,
+    "ExfiltrationType": "Individual",
+    "Id": "",
+    "MaxTime": 605,
+    "MaxTimePVE": 605,
+    "MinTime": 600,
+    "MinTimePVE": 600,
+    "Name": "ex_customs_pmc_rail_milbase",
+    "PassageRequirement": "Timer",
+    "PlayersCount": 0,
+    "PlayersCountPVE": 0,
+    "RequirementTip": ""
+   },
+   {
+    "Chance": 100,
+    "ChancePVE": 100,
+    "Count": 150,
+    "CountPVE": 150,
+    "EntryPoints": "Customs,Boiler Tanks",
+    "EventAvailable": false,
+    "ExfiltrationTime": 60,
+    "ExfiltrationTimePVE": 60,
+    "ExfiltrationType": "SharedTimer",
+    "Id": "569668774bdc2da2298b4568",
+    "MaxTime": 0,
+    "MaxTimePVE": 0,
+    "MinTime": 0,
+    "MinTimePVE": 0,
+    "Name": "ex_customs_pmc_auto",
+    "PassageRequirement": "TransferItem",
+    "PlayersCount": 4,
+    "PlayersCountPVE": 4,
+    "RequirementTip": "EXFIL_Item"
+   }
+  ]
+ }
+}

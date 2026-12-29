@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# Distribution zips
+*.zip
+
+# Python tooling caches
+__pycache__/
+
+# local only: dev notes, big screenshots, downloaded tarkov.dev data
+/NOTES.md
+/screenshots/
+/tools/inputs/
+
+.claude/

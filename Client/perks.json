@@ -1,0 +1,610 @@
+{
+ "triggers": [
+  {
+   "perk": "6a5789f713792e2c7c0d2a5b",
+   "actions": [
+    "damage_dealt",
+    "gym_qte_succeeded"
+   ],
+   "chance": 0.001
+  },
+  {
+   "perk": "6a5789f713792e2c7c0d2a5b",
+   "actions": [
+    "ricochet_taken"
+   ],
+   "chance": 0.03
+  },
+  {
+   "perk": "6a5789f713792e2c7c0d2a5b",
+   "actions": [
+    "item_picked_up"
+   ],
+   "chance": 0.15,
+   "include": [
+    "5c164d2286f774194c5e69fa",
+    "57347ca924597744596b4e71",
+    "5c0530ee86f774697952d952"
+   ]
+  },
+  {
+   "perk": "6a5789f713792e2c7c0d2a5b",
+   "actions": [
+    "key_usage_saved",
+    "repair_enhanced"
+   ],
+   "chance": 0.15
+  },
+  {
+   "perk": "6a578ac032cea863f505beed",
+   "actions": [
+    "damage_taken"
+   ],
+   "chance": 0.001
+  },
+  {
+   "perk": "6a578ac032cea863f505beed",
+   "actions": [
+    "world_interaction"
+   ],
+   "chance": 0.0001
+  },
+  {
+   "perk": "6a578ac032cea863f505beed",
+   "actions": [
+    "health_effect_added"
+   ],
+   "chance": 0.03,
+   "effects": [
+    "HeavyBleeding",
+    "LightBleeding",
+    "Fracture"
+   ]
+  },
+  {
+   "perk": "6a578ac032cea863f505beed",
+   "actions": [
+    "ricochet_dealt"
+   ],
+   "chance": 0.03
+  },
+  {
+   "perk": "6a578ac032cea863f505beed",
+   "actions": [
+    "spawned",
+    "weapon_malfunction"
+   ],
+   "chance": 0.15
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "shot"
+   ],
+   "chance": 0.002,
+   "phrases": [
+    "Fire",
+    "Suppress",
+    "CoverMe",
+    "OnFight",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "damage_dealt"
+   ],
+   "chance": 0.02,
+   "phrases": [
+    "EnemyHit",
+    "Hit",
+    "OnEnemyShot",
+    "OnFight",
+    "GoodWork",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "damage_taken"
+   ],
+   "chance": 0.003,
+   "phrases": [
+    "OnBeingHurt",
+    "OnBeingHurtDissapoinment",
+    "HurtLight",
+    "NeedHelp",
+    "OnSwearingLight",
+    "OnSwearingHard"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "health_effect_added"
+   ],
+   "chance": 0.3,
+   "effects": [
+    "HeavyBleeding"
+   ],
+   "phrases": [
+    "Bleeding",
+    "HurtHeavy",
+    "HurtMedium",
+    "NeedMedkit",
+    "OnSwearingHard"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "health_effect_added"
+   ],
+   "chance": 0.2,
+   "effects": [
+    "LightBleeding"
+   ],
+   "phrases": [
+    "Bleeding",
+    "HurtLight",
+    "NeedMedkit",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "health_effect_added"
+   ],
+   "chance": 0.3,
+   "effects": [
+    "Fracture"
+   ],
+   "phrases": [
+    "LegBroken",
+    "HandBroken",
+    "HurtHeavy",
+    "OnAgony",
+    "NeedHelp",
+    "OnSwearingHard"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "ricochet_dealt",
+    "ricochet_taken"
+   ],
+   "chance": 0.05,
+   "phrases": [
+    "Look",
+    "NoisePhrase",
+    "OnBeingHurtDissapoinment",
+    "GetInCover",
+    "OnSwearingLight",
+    "OnSwearingHard"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "rocket_launched"
+   ],
+   "chance": 0.3,
+   "phrases": [
+    "OnFight",
+    "Gogogo",
+    "Suppress",
+    "Fire",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "weapon_malfunction"
+   ],
+   "chance": 0.5,
+   "phrases": [
+    "OnWeaponJammed",
+    "WeaponBroken",
+    "NeedWeapon",
+    "CoverMe",
+    "OnSwearingHard"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "magazine_load_started"
+   ],
+   "chance": 0.1,
+   "phrases": [
+    "OnWeaponReload",
+    "NeedAmmo",
+    "Covering",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "fire_mode_changed",
+    "magazine_checked",
+    "weapon_equipped"
+   ],
+   "chance": 0.05,
+   "phrases": [
+    "Ready",
+    "OnPosition",
+    "OnMutter",
+    "Silence"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "item_picked_up"
+   ],
+   "chance": 0.03,
+   "include": [
+    "54009119af1c881c07000029"
+   ],
+   "exclude": [
+    "543be5e94bdc2df1348b4568",
+    "5661632d4bdc2d903d8b456b",
+    "5447e1d04bdc2dff2f8b4567",
+    "5422acb9af1c889c16000029"
+   ],
+   "phrases": [
+    "LootGeneric",
+    "OnLoot",
+    "GoLoot",
+    "Look",
+    "LootContainer",
+    "LootNothing"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "item_picked_up"
+   ],
+   "chance": 0.2,
+   "include": [
+    "543be5e94bdc2df1348b4568"
+   ],
+   "phrases": [
+    "LootKey",
+    "OnLoot",
+    "GoodWork"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "item_picked_up"
+   ],
+   "chance": 0.2,
+   "include": [
+    "5422acb9af1c889c16000029"
+   ],
+   "phrases": [
+    "LootWeapon",
+    "OnLoot",
+    "LootBody"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "item_picked_up"
+   ],
+   "chance": 0.1,
+   "include": [
+    "543be5dd4bdc2deb348b4569"
+   ],
+   "phrases": [
+    "LootMoney",
+    "OnLoot",
+    "GoodWork"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "medicine_use_started"
+   ],
+   "chance": 0.1,
+   "phrases": [
+    "HurtLight",
+    "OnBreath",
+    "Ready",
+    "NeedMedkit",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "health_effect_added"
+   ],
+   "chance": 0.1,
+   "effects": [
+    "PainKiller",
+    "MedEffect",
+    "Regeneration",
+    "Stimulator"
+   ],
+   "phrases": [
+    "Ready",
+    "OnBreath",
+    "Gogogo",
+    "OnGoodWork"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "food_drink_use_started"
+   ],
+   "chance": 0.1,
+   "phrases": [
+    "Dehydrated",
+    "Exhausted",
+    "OnBreath",
+    "OnMutter",
+    "OnCough"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "quest_item_plant_started"
+   ],
+   "chance": 0.3,
+   "phrases": [
+    "CoverMe",
+    "Covering",
+    "OnPosition",
+    "Ready",
+    "Silence"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "world_interaction"
+   ],
+   "chance": 0.002,
+   "phrases": [
+    "OpenDoor",
+    "Going",
+    "LockedDoor",
+    "OnMutter",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "moving_in_bush"
+   ],
+   "chance": 0.001,
+   "phrases": [
+    "NoisePhrase",
+    "OnMutter",
+    "Silence",
+    "OnSwearingLight"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "grenade_thrown"
+   ],
+   "chance": 0.3,
+   "phrases": [
+    "OnGrenade",
+    "OnFight",
+    "CoverMe",
+    "GetBack",
+    "Gogogo"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "spawned"
+   ],
+   "chance": 0.3,
+   "phrases": [
+    "Ready",
+    "Going",
+    "Gogogo",
+    "FollowMe",
+    "GoForward",
+    "OnMutter"
+   ]
+  },
+  {
+   "perk": "6ace43460ccbdf9a30010857",
+   "actions": [
+    "gym_qte_succeeded"
+   ],
+   "chance": 0.02,
+   "phrases": [
+    "OnBreath",
+    "Exhausted",
+    "GoodWork",
+    "OnSwearingLight"
+   ]
+  }
+ ],
+ "phantoms": {
+  "interval": 60,
+  "chance": 0.1,
+  "increase": 0.15,
+  "length": 10,
+  "min": 1,
+  "max": 3,
+  "volume": 1.0,
+  "categories": [
+   {
+    "from": 0,
+    "weight": 1.2,
+    "entries": [
+     {
+      "bank": "schizophrenia_real",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       90.0,
+       270.0
+      ],
+      "distance": [
+       10.0,
+       30.0
+      ]
+     },
+     {
+      "bank": "schizophrenia_voice",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       90.0,
+       270.0
+      ],
+      "distance": [
+       25.0,
+       45.0
+      ]
+     }
+    ]
+   },
+   {
+    "from": 2,
+    "weight": 1.5,
+    "entries": [
+     {
+      "bank": "schizophrenia_whispers",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       120.0,
+       240.0
+      ],
+      "distance": [
+       2.0,
+       6.0
+      ]
+     },
+     {
+      "bank": "schizophrenia_hard_camshake",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       120.0,
+       240.0
+      ],
+      "distance": [
+       3.0,
+       7.0
+      ]
+     }
+    ]
+   },
+   {
+    "from": 3,
+    "weight": 1.0,
+    "entries": [
+     {
+      "bank": "schizophrenia_flashbacks",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       90.0,
+       300.0
+      ],
+      "distance": [
+       15.0,
+       35.0
+      ]
+     }
+    ]
+   },
+   {
+    "from": 4,
+    "weight": 0.7,
+    "entries": [
+     {
+      "bank": "schizophrenia_shooting",
+      "around": false,
+      "indoor": null,
+      "angle": [
+       0.0,
+       0.0
+      ],
+      "distance": [
+       3.0,
+       6.0
+      ]
+     }
+    ]
+   },
+   {
+    "from": 5,
+    "weight": 0.5,
+    "entries": [
+     {
+      "bank": "schizophrenia_mortarBank",
+      "around": true,
+      "indoor": false,
+      "angle": [
+       90.0,
+       270.0
+      ],
+      "distance": [
+       30.0,
+       200.0
+      ]
+     },
+     {
+      "bank": "schizophrenia_mortar_indoor",
+      "around": true,
+      "indoor": true,
+      "angle": [
+       90.0,
+       270.0
+      ],
+      "distance": [
+       5.0,
+       30.0
+      ]
+     }
+    ]
+   },
+   {
+    "from": 12,
+    "weight": 0.03,
+    "entries": [
+     {
+      "bank": "schizophrenia_rare",
+      "around": true,
+      "indoor": null,
+      "angle": [
+       90.0,
+       270.0
+      ],
+      "distance": [
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

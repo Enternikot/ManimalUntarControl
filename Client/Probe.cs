@@ -1,0 +1,42 @@
+#if TESTING
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using Comfort.Common;
+using EFT;
+using EFT.UI;
+using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes;
+using SPTushonka.Reflection.Patching;
+using SPTushonka.Reflection.Utils;
+
+namespace UntarControl.Client;
+
+internal sealed class ProbePatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.FirstMethod(typeof(MenuScreen), m => m.Name == "Show" && m.GetParameters().Length == 5);
+
+    [PatchPostfix]
+    private static void Postfix(Profile profile)
+    {
+        Plugin.Logger.LogInfo($"[probe] {profile?.Nickname} passes on the character: {profile?.BattlePass?._battlePasses?.Count}");
+        var kept = PatchConstants.BackEndSession?.Profile;
+        Plugin.Logger.LogInfo($"[probe] menu profile {profile?.Id} {(long)(profile?.Pointer ?? 0):x} spt's {kept?.Id} {(long)(kept?.Pointer ?? 0):x} level {profile?.Info?.Level}");
+        foreach (var perk in profile.Perks._activePersonalPerks) { string t = ""; foreach (var e in perk.Effects) t += e.Cast<Il2CppSystem.Object>().GetIl2CppType().Name + " "; Plugin.Logger.LogInfo($"[probe] perk {perk.Id} {t}"); }
+        var a = AppDomain.CurrentDomain.GetAssemblies().First(x => x.GetName().Name == "SPTushonka.SeasonBackport.Client");
+        var read = a.GetType("SPTushonka.SeasonBackport.Json.ExtraFields").GetMethod("Read").MakeGenericMethod(typeof(object));
+        string Get(Il2CppObjectBase o, string n) { try { string s = read.Invoke(null, [o, n])?.ToString(); return s == null ? "LOST" : s.Length > 24 ? s[..24] : s; } catch (Exception e) { return e.InnerException?.Message ?? e.Message; } }
+        var g = Singleton<GlobalConfiguration>.Instance;
+        Plugin.Logger.LogInfo($"[probe] globals {g.Pointer:x} BodyHit {Get(g, "BodyHitReactions")} Ammo {Get(g, "AmmoEffectsEnabled")} Effects {Get(g, "EffectsParams")}");
+        var x = g.Health.Effects.Existence; Plugin.Logger.LogInfo($"[probe] base energy {x.EnergyDamage}/{x.EnergyLoopTime} hydration {x.HydrationDamage}/{x.HydrationLoopTime}");
+        var list = g.BattlePassSettings.BattlePasses;
+        for (int i = 0; i < 2; i++) Plugin.Logger.LogInfo($"[probe] pass {list[i].Id} {list[i].Pointer:x} status {Get(list[i], "status")}");
+        var storage = a.GetType("SPTushonka.SeasonBackport.Screens.Passes.SeasonPasses").GetProperty("Storage", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+        if (storage == null) { Plugin.Logger.LogInfo("[probe] no storage"); return; }
+        Plugin.Logger.LogInfo($"[probe] selected {storage.GetType().GetProperty("SelectedId").GetValue(storage)}");
+        foreach (object p in (IEnumerable)storage.GetType().GetProperty("BattlePasses").GetValue(storage))
+            Plugin.Logger.LogInfo($"[probe] stored {string.Join(" ", p.GetType().GetProperties().Select(q => q.Name + "=" + q.GetValue(p)))}");
+    }
+}
+#endif

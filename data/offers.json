@@ -1,0 +1,132 @@
+[
+ {
+  "quest": "6b13e179f59dfc4a9f698e8d",
+  "phase": "started",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "level": 1,
+  "price": 8,
+  "currency": "5696686a4bdc2da3298b456a",
+  "items": [
+   {
+    "_id": "8c76792bfcf5cfd06bf42185",
+    "_tpl": "6b1ee1fec5f32a044908fe95",
+    "parentId": "hideout",
+    "slotId": "hideout",
+    "upd": {
+     "StackObjectsCount": 9999999,
+     "UnlimitedCount": true
+    }
+   }
+  ]
+ },
+ {
+  "quest": "db0b37d6265c0f05ffe5cd8e",
+  "phase": "success",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "level": 1,
+  "price": 273,
+  "currency": "5696686a4bdc2da3298b456a",
+  "items": [
+   {
+    "_id": "025e522a3dbaba641087e9cb",
+    "_tpl": "60098ad7c2240c0fe85c570a",
+    "parentId": "hideout",
+    "slotId": "hideout",
+    "upd": {
+     "StackObjectsCount": 9999999,
+     "UnlimitedCount": true
+    }
+   }
+  ]
+ },
+ {
+  "quest": "db0b37d6265c0f05ffe5cd8e",
+  "phase": "success",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "level": 1,
+  "price": 472,
+  "currency": "5696686a4bdc2da3298b456a",
+  "items": [
+   {
+    "_id": "2b54ce28a1f9659e4d3a5344",
+    "_tpl": "5d02797c86f774203f38e30a",
+    "parentId": "hideout",
+    "slotId": "hideout",
+    "upd": {
+     "StackObjectsCount": 9999999,
+     "UnlimitedCount": true
+    }
+   }
+  ]
+ },
+ {
+  "quest": "58a8a89a1b1d444a393aa0b8",
+  "phase": "success",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "level": 2,
+  "price": 539,
+  "currency": "5696686a4bdc2da3298b456a",
+  "items": [
+   {
+    "_id": "84a492ccd83ae65dcccb97e7",
+    "_tpl": "6ae9b09047721861e7031565",
+    "upd": {
+     "StackObjectsCount": 9999999,
+     "UnlimitedCount": true
+    },
+    "parentId": "hideout",
+    "slotId": "hideout"
+   },
+   {
+    "_id": "e92e15d67d56d22adc169ec6",
+    "_tpl": "61840bedd92c473c77021635",
+    "parentId": "84a492ccd83ae65dcccb97e7",
+    "slotId": "mod_magazine"
+   },
+   {
+    "_id": "d9ae12279f0d70561ef2f03a",
+    "_tpl": "6ae9b318b78a889b6a09e4f6",
+    "parentId": "84a492ccd83ae65dcccb97e7",
+    "slotId": "mod_reciever"
+   },
+   {
+    "_id": "81fbfc28985a0fea6b957ee9",
+    "_tpl": "6ae9b395b78a889b6a09e4fa",
+    "parentId": "d9ae12279f0d70561ef2f03a",
+    "slotId": "mod_bipod"
+   },
+   {
+    "_id": "5aea4891b4d040f7f823346a",
+    "_tpl": "6ae9b384d72a0b881d0da859",
+    "parentId": "84a492ccd83ae65dcccb97e7",
+    "slotId": "mod_stock"
+   },
+   {
+    "_id": "fda5e0166b268180dd7c6ecd",
+    "_tpl": "6ae9b3584bec7b6085007306",
+    "parentId": "84a492ccd83ae65dcccb97e7",
+    "slotId": "mod_barrel"
+   }
+  ]
+ },
+ {
+  "quest": "58a8a89a1b1d444a393aa0b8",
+  "phase": "success",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "level": 1,
+  "price": 173,
+  "currency": "5696686a4bdc2da3298b456a",
+  "items": [
+   {
+    "_id": "817402cdd402f6685dc13f11",
+    "_tpl": "5c0e530286f7747fa1419862",
+    "parentId": "hideout",
+    "slotId": "hideout",
+    "upd": {
+     "StackObjectsCount": 9999999,
+     "UnlimitedCount": true
+    }
+   }
+  ]
+ }
+]

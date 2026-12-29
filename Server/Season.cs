@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using SPTarkov.DI.Annotations;
+using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common;
+using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using SPTarkov.Server.Core.Models.Eft.Location;
+using SPTarkov.Server.Core.Utils.Cloners;
+
+namespace UntarControl.Server;
+
+[Injectable(InjectionType.Singleton)]
+public sealed class Season(ModData data, Characters characters, Containers containers, ICloner cloner)
+{
+    private readonly ConditionalWeakTable<LocationBase, object> _seasonRaids = new();
+
+    // the map list hands out the shared maps, so a season player gets copies
+    internal void ChangeMapList(LocationsGenerateAllResponse answer, MongoId session)
+    {
+        if (!characters.IsSeason(session)) return;
+        foreach (var (id, map) in answer.Locations.ToList())
+        {
+            if (map.BotLocationModifier == null) continue;
+            var copy = cloner.Clone(map);
+            ChangeMap(copy);
+            SetPmcOdds(copy);
+            answer.Locations[id] = copy;
+        }
+    }
+
+    internal void ChangeRaidMap(LocationBase map, MongoId session, bool withLoot)
+    {
+        bool season = characters.IsSeason(session);
+        containers.Sort(map, season);
+        if (!season) return;
+        _seasonRaids.AddOrUpdate(map, this);
+        ChangeMap(map);
+        if (withLoot && string.Equals(map.Id, "Woods", StringComparison.OrdinalIgnoreCase))
+            map.Loot = (map.Loot ?? []).Append(data.Load<SpawnpointTemplate>("woods-intel.json")).ToList();
+    }
+
+    // runs after the server wrote its own PMC odds, which are 85-100% hostile
+    internal void MixPmcSquads(LocationBase map)
+    {
+        if (_seasonRaids.TryGetValue(map, out _)) SetPmcOdds(map);
+    }
+
+    private void SetPmcOdds(LocationBase map)
+    {
+        foreach (var entry in map.BotLocationModifier.AdditionalHostilitySettings ?? [])
+        {
+            if (!entry.BotRole.Equals("pmcUSEC", StringComparison.OrdinalIgnoreCase) && !entry.BotRole.Equals("pmcBEAR", StringComparison.OrdinalIgnoreCase)) continue;
+            entry.UsecEnemyChance = entry.BearEnemyChance = data.Settings.HostilePmcSquads;
+        }
+    }
+
+    internal void HideQuests(List<Quest> quests, MongoId session)
+    {
+        if (quests.Count > 0 && !characters.IsSeason(session))
+            quests.RemoveAll(q => data.Quests.ContainsKey(q.Id));
+    }
+
+    // the season's cars are paid in euros and Fence doesn't care about them. true when handled here
+    internal bool TakeCar(string exit, PmcData pmc, MongoId session)
+    {
+        if (!characters.IsSeason(session)) return false;
+        if (pmc.CarExtractCounts != null) pmc.CarExtractCounts[exit] = pmc.CarExtractCounts.GetValueOrDefault(exit) + 1;
+        return true;
+    }
+
+    private void ChangeMap(LocationBase map)
+    {
+        if (!data.Maps.TryGetValue(map.Id.ToLowerInvariant(), out var changes)) return;
+        foreach (var wave in cloner.Clone(changes.Waves))
+        {
+            wave.BossChance = Math.Clamp((wave.BossChance ?? 0) * data.Settings.SpawnScale, 0, 100);
+            map.BossLocationSpawn.Add(wave);
+        }
+        // three of the season's vents are an old way out that now wants your backpack off, same spot: only one can stay
+        map.Exits = map.Exits.Where(e => changes.Exits.All(own => own.Name != e.Name + "_vent")).Select(e => changes.Exits.FirstOrDefault(own => own.Name == e.Name) is { } season ? cloner.Clone(season) : e)
+            .Concat(changes.Exits.Where(own => map.Exits.All(e => e.Name != own.Name)).Select(cloner.Clone)).ToList();
+
+        var hostility = (map.BotLocationModifier.AdditionalHostilitySettings ?? []).ToList();
+        foreach (var other in changes.Others)
+        {
+            var known = hostility.FirstOrDefault(h => h.BotRole.Equals(other.BotRole, StringComparison.OrdinalIgnoreCase));
+            if (known == null) continue;
+            known.AlwaysEnemies = Join(known.AlwaysEnemies, other.AlwaysEnemies);
+            known.AlwaysFriends = Join(known.AlwaysFriends, other.AlwaysFriends);
+            known.Neutral = Join(known.Neutral, other.Neutral);
+        }
+        hostility.AddRange(cloner.Clone(changes.Soldiers));
+        map.BotLocationModifier.AdditionalHostilitySettings = hostility;
+    }
+
+    private static HashSet<string> Join(HashSet<string> known, HashSet<string> added) => added == null ? known : [.. known ?? [], .. added];
+}

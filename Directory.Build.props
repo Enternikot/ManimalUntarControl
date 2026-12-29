@@ -1,0 +1,38 @@
+<Project>
+  <PropertyGroup>
+    <!-- the only place the version and ids are kept -->
+    <ModVersion>0.1.0</ModVersion>
+    <ModAuthor>Manimal</ModAuthor>
+    <ModName>UntarControl</ModName>
+    <ModGuid>com.manimal.untarcontrol</ModGuid>
+    <ModDisplayName>Manimal-UntarControl</ModDisplayName>
+    <GameRoot Condition="'$(GameRoot)' == ''">D:\SPT50-Play</GameRoot>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <NuGetAudit>false</NuGetAudit>
+    <Version>$(ModVersion)</Version>
+    <Authors>$(ModAuthor)</Authors>
+    <Product>$(ModDisplayName)</Product>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_Code><![CDATA[
+internal static class BuildInfo
+{
+    internal const string Version = "$(ModVersion)";
+    internal const string Author = "$(ModAuthor)";
+    internal const string Name = "$(ModName)";
+    internal const string Guid = "$(ModGuid)";
+    internal const string DisplayName = "$(ModDisplayName)";
+}
+]]></_Code>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)BuildInfo.g.cs" Lines="$([MSBuild]::Escape('$(_Code)'))" WriteOnlyWhenDifferent="true" Overwrite="true" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)BuildInfo.g.cs" /></ItemGroup>
+  </Target>
+</Project>

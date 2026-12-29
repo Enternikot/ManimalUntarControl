@@ -1,0 +1,128 @@
+{
+ "presetBatch": {
+  "untarPatrolman": 6,
+  "untarSecurity": 6,
+  "untarQRF": 6,
+  "untarSniper": 6
+ },
+ "itemSpawnLimits": {
+  "untarpatrolman": {
+   "60098ad7c2240c0fe85c570a": 2
+  },
+  "untarsecurity": {
+   "60098ad7c2240c0fe85c570a": 2
+  },
+  "untarqrf": {
+   "60098ad7c2240c0fe85c570a": 2
+  },
+  "untarsniper": {
+   "60098ad7c2240c0fe85c570a": 2
+  }
+ },
+ "uniqueNames": [
+  "untarpatrolman",
+  "untarsecurity",
+  "untarqrf",
+  "untarsniper"
+ ],
+ "durability": {
+  "untarpatrolman": {
+   "armor": {
+    "maxDelta": 5,
+    "minDelta": 0,
+    "minLimitPercent": 60
+   },
+   "weapon": {
+    "highestMax": 100,
+    "lowestMax": 92,
+    "maxDelta": 8,
+    "minDelta": 0,
+    "minLimitPercent": 80
+   }
+  },
+  "untarsecurity": {
+   "armor": {
+    "maxDelta": 5,
+    "minDelta": 0,
+    "minLimitPercent": 60
+   },
+   "weapon": {
+    "highestMax": 100,
+    "lowestMax": 92,
+    "maxDelta": 8,
+    "minDelta": 0,
+    "minLimitPercent": 80
+   }
+  },
+  "untarqrf": {
+   "armor": {
+    "maxDelta": 5,
+    "minDelta": 0,
+    "minLimitPercent": 60
+   },
+   "weapon": {
+    "highestMax": 100,
+    "lowestMax": 92,
+    "maxDelta": 8,
+    "minDelta": 0,
+    "minLimitPercent": 80
+   }
+  },
+  "untarsniper": {
+   "armor": {
+    "maxDelta": 5,
+    "minDelta": 0,
+    "minLimitPercent": 60
+   },
+   "weapon": {
+    "highestMax": 100,
+    "lowestMax": 92,
+    "maxDelta": 8,
+    "minDelta": 0,
+    "minLimitPercent": 80
+   }
+  }
+ },
+ "equipment": {
+  "untarpatrolman": {
+   "faceShieldIsActiveChancePercent": 100,
+   "forceStock": true,
+   "laserIsActiveChancePercent": 0,
+   "lightIsActiveDayChancePercent": 0,
+   "lightIsActiveNightChancePercent": 0,
+   "nvgIsActiveChanceDayPercent": 0,
+   "nvgIsActiveChanceNightPercent": 100,
+   "forceOnlyArmoredRigWhenNoArmor": false
+  },
+  "untarsecurity": {
+   "faceShieldIsActiveChancePercent": 100,
+   "forceStock": true,
+   "laserIsActiveChancePercent": 0,
+   "lightIsActiveDayChancePercent": 0,
+   "lightIsActiveNightChancePercent": 0,
+   "nvgIsActiveChanceDayPercent": 0,
+   "nvgIsActiveChanceNightPercent": 100,
+   "forceOnlyArmoredRigWhenNoArmor": false
+  },
+  "untarqrf": {
+   "faceShieldIsActiveChancePercent": 100,
+   "forceStock": true,
+   "laserIsActiveChancePercent": 0,
+   "lightIsActiveDayChancePercent": 0,
+   "lightIsActiveNightChancePercent": 0,
+   "nvgIsActiveChanceDayPercent": 0,
+   "nvgIsActiveChanceNightPercent": 100,
+   "forceOnlyArmoredRigWhenNoArmor": true
+  },
+  "untarsniper": {
+   "faceShieldIsActiveChancePercent": 100,
+   "forceStock": true,
+   "laserIsActiveChancePercent": 0,
+   "lightIsActiveDayChancePercent": 0,
+   "lightIsActiveNightChancePercent": 0,
+   "nvgIsActiveChanceDayPercent": 0,
+   "nvgIsActiveChanceNightPercent": 100,
+   "forceOnlyArmoredRigWhenNoArmor": true
+  }
+ }
+}

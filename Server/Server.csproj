@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Manimal-UntarControl.Server</AssemblyName>
+    <RootNamespace>UntarControl.Server</RootNamespace>
+    <Srv>$(GameRoot)\SPT_Runtime</Srv>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="SPTarkov.Common" HintPath="$(Srv)\SPTarkov.Common.dll" Private="false" />
+    <Reference Include="SPTarkov.DI" HintPath="$(Srv)\SPTarkov.DI.dll" Private="false" />
+    <Reference Include="SPTarkov.Reflection" HintPath="$(Srv)\SPTarkov.Reflection.dll" Private="false" />
+    <Reference Include="SPTarkov.Server.Core" HintPath="$(Srv)\SPTarkov.Server.Core.dll" Private="false" />
+    <Reference Include="SemanticVersioning" HintPath="$(Srv)\SemanticVersioning.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(Srv)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

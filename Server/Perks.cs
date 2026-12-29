@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using SPTarkov.DI.Annotations;
+using SPTarkov.Server.Core.Controllers;
+using SPTarkov.Server.Core.Extensions;
+using SPTarkov.Server.Core.Helpers.Items;
+using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common;
+using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using SPTarkov.Server.Core.Models.Eft.Hideout;
+using SPTarkov.Server.Core.Models.Eft.Profile;
+using SPTarkov.Server.Core.Models.Eft.Seasons;
+using SPTarkov.Server.Core.Models.Enums;
+using SPTarkov.Server.Core.Models.Enums.Hideout;
+using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Routers;
+using SPTarkov.Server.Core.Servers;
+using SPTarkov.Server.Core.Services.Commerce;
+using SPTarkov.Server.Core.Utils;
+
+namespace UntarControl.Server;
+
+// the game sends the modifiers picked at creation and SPT ignores them. what works during play is the client's job,
+// what a character starts with is done here
+[Injectable(InjectionType.Singleton)]
+public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Characters characters, HideoutController hideout, EventOutputHolder outputs,
+    MailSendService mail, ItemHelper items, TemplateTable templates, RandomUtil random, TimeUtil time)
+{
+    private Dictionary<MongoId, Dictionary<MongoId, int>> _mails;
+
+    // live's juice perk covers all four juices, the backport's list lets one of them count
+    internal void Correct()
+    {
+        foreach (var perk in season.Perks.Personal.Where(p => p.Id == "69c406731d8aec4a2b0551bd"))
+            foreach (var effect in perk.Effects) effect.RandomSlotCount = 4;
+    }
+
+    internal async Task<string> Finish(ValueTask<string> creation, ProfileCreateRequestData request, MongoId id)
+    {
+        string made = await creation;
+        if (!characters.IsSeason(id)) return made;
+
+        var profile = saves.GetProfile(id);
+        var pmc = profile.CharacterData.PmcData;
+        var picked = request.ExtensionData.TryGetValue("seasonalPerkIds", out object sent) && sent is JsonElement { ValueKind: JsonValueKind.Array } list
+            ? list.EnumerateArray().Select(e => e.GetString()).ToHashSet() : [];
+        var perks = season.Perks.Common.Concat(season.Perks.Personal.Where(p => picked.Contains(p.Id))).ToList();
+        pmc.SeasonalPerks = perks.Select(p => p.Id).ToList();
+
+        // nobody wants the tutorial a second time
+        if (characters.Main(id) is var main && main != id && saves.GetProfile(main).SptData?.TutorialCompleted == true)
+            profile.SptData.TutorialCompleted = true;
+
+        foreach (var perk in perks)
+            foreach (var effect in perk.Effects)
+                Start(effect, perk, pmc, id);
+        SendMail(id);
+        await saves.SaveProfileAsync(id);
+        return made;
+    }
+
+    private void Start(SeasonalPerkEffect effect, SeasonalPerk perk, PmcData pmc, MongoId id)
+    {
+        switch (effect.EffectId)
+        {
+            case "skill_level_preset":
+                // 39 is level 40 on live. only the modifier that sets every skill means its number as it stands
+                int level = effect.IntValue.Value + (effect.SkillIds.Count > 2 ? 0 : 1);
+                foreach (string name in effect.SkillIds)
+                    if (Enum.TryParse(name, out SkillTypes type) && pmc.GetSkillFromProfile(type) is { } skill)
+                        skill.Progress = Math.Max(skill.Progress, level * 100);
+                break;
+            case "hideout_area_starting_level":
+                foreach (int area in More<int[]>(effect, "areaTypes"))
+                    BuildUp(pmc, (HideoutAreas)area, More<int>(effect, "level"), id);
+                break;
+            case "trader_starting_standing":
+                foreach (var trader in effect.TraderIds)
+                    if (pmc.TradersInfo.TryGetValue(trader, out var info)) info.Standing = More<double>(effect, "standing");
+                break;
+            case "allergy":
+                var known = (pmc.SeasonalPerkEffectParameters ??= new SeasonalPerkEffectParameters()).Allergy ??= [];
+                if (!known.TryGetValue(perk.Id, out var mine)) known[perk.Id] = mine = new AllergyPerkEffectParameters { TargetItems = [] };
+                var fits = templates.Items.Values.Where(i => i.Type == "Item" && Fits(effect.ItemFilter, i.Id)).Select(i => i.Id).ToList();
+                mine.TargetItems.AddRange(random.DrawRandomFromList(fits, effect.RandomSlotCount ?? 1, false));
+                break;
+            case "empty_profile":
+                Strip(pmc);
+                break;
+        }
+    }
+
+    private void BuildUp(PmcData pmc, HideoutAreas type, int level, MongoId id)
+    {
+        // building teaches, being given a hideout doesn't
+        var skill = pmc.GetSkillFromProfile(SkillTypes.HideoutManagement);
+        double before = skill?.Progress ?? 0;
+        var area = pmc.Hideout.Areas.FirstOrDefault(a => a.Type == type);
+        for (int left = level - (area?.Level ?? level); left > 0; left--)
+            hideout.UpgradeComplete(pmc, new HideoutUpgradeCompleteRequestData { AreaType = type }, id, outputs.GetOutput(id));
+        if (skill != null) skill.Progress = before;
+    }
+
+    // the container stays, there is no way to earn one later
+    private static void Strip(PmcData pmc)
+    {
+        var inventory = pmc.Inventory;
+        var gone = inventory.Items.Where(i => i.ParentId == inventory.Stash.ToString() || i.ParentId == inventory.Equipment.ToString() && i.SlotId is not ("Pockets" or "Dogtag" or "SecuredContainer"))
+            .SelectMany(i => inventory.Items.GetItemWithChildren(i.Id)).Select(i => i.Id).ToHashSet();
+        inventory.Items.RemoveAll(i => gone.Contains(i.Id));
+    }
+
+    private bool Fits(SeasonalPerkItemFilter filter, MongoId item) =>
+        filter.Include.Any(f => Fits(f, item)) && !filter.Exclude.Any(f => Fits(f, item));
+
+    private bool Fits(SeasonalPerkFilterEntry entry, MongoId item) =>
+        entry.Field == "_tpl" ? item == entry.Value : items.IsOfBaseclass(item, entry.Value);
+
+    // the letters some modifiers bring, one now and the next ones when their time is up
+    internal void SendMail(MongoId id)
+    {
+        if (!characters.IsSeason(id) || saves.GetProfile(id).CharacterData?.PmcData?.SeasonalPerks is not { Count: > 0 } own) return;
+        _mails ??= data.Load<Dictionary<MongoId, Dictionary<MongoId, int>>>("perk-mail.json");
+        var notes = saves.GetProfile(id).ProfileInfo.ExtensionData;
+        foreach (var effect in season.Perks.Personal.Where(p => own.Contains(p.Id)).SelectMany(p => p.Effects))
+        {
+            if (effect.EffectId != "scheduled_mail" || !_mails.TryGetValue(effect.MailTemplateId.Value, out var content)) continue;
+            string key = "untarControlMail" + effect.MailTemplateId;
+            if (notes.TryGetValue(key, out object last) && long.Parse(last.ToString()) + effect.PeriodUnixSeconds > time.GetTimeStamp()) continue;
+            notes[key] = time.GetTimeStamp().ToString();
+            string perk = season.Perks.Personal.First(p => p.Effects.Contains(effect)).Id;
+            mail.SendLocalisedSystemMessageToPlayer(id, perk + " name", content.SelectMany(c => Stacks(c.Key, c.Value)).ToList(), []);
+        }
+    }
+
+    private IEnumerable<Item> Stacks(MongoId template, int count) =>
+        items.SplitStack(new Item { Id = new MongoId(), Template = template, Upd = new Upd { StackObjectsCount = count } });
+
+    private static T More<T>(SeasonalPerkEffect effect, string name) =>
+        effect.ExtensionData.TryGetValue(name, out object value) && value is JsonElement json ? json.Deserialize<T>() : default;
+}
