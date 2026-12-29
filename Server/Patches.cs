@@ -27,6 +27,7 @@ internal static class SeasonPatches
     internal static Perks Perks;
     internal static TraderPerks Traders;
     internal static HideoutPerks Hideout;
+    internal static Restarts Restarts;
 }
 
 [IgnoreAutoPatch]
@@ -152,5 +153,19 @@ internal sealed class LoginPatch : AbstractPatch
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ProfileController), nameof(ProfileController.GetCompleteProfile));
 
     [PatchPrefix]
-    private static void Prefix(MongoId sessionId) => SeasonPatches.Perks.SendMail(sessionId);
+    private static void Prefix(MongoId sessionId)
+    {
+        SeasonPatches.Perks.SendMail(sessionId);
+        SeasonPatches.Restarts.StartOver(sessionId);
+    }
+}
+
+// a transit goes on to the next map without asking for the profile again
+[IgnoreAutoPatch]
+internal sealed class RaidEndPatch : AbstractPatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(LocationLifecycleService), "HandlePostRaidPmc");
+
+    [PatchPostfix]
+    private static void Postfix(MongoId sessionId) => SeasonPatches.Restarts.StartOver(sessionId);
 }

@@ -16,7 +16,7 @@ namespace UntarControl.Server;
 
 // after the backport's own data, before the game controller checks the tables
 [Injectable(InjectionType.Singleton, typePriority: OnLoadOrder.Preload + 10)]
-public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, Characters characters, Perks perks, TraderPerks traderPerks, HideoutPerks hideoutPerks, Containers containers, BotTable bots, BotConfig botConfig, TemplateTable templates,
+public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, Characters characters, Perks perks, TraderPerks traderPerks, HideoutPerks hideoutPerks, Restarts restarts, Containers containers, BotTable bots, BotConfig botConfig, TemplateTable templates,
     TradersTable traders, LocaleTable locales) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
@@ -35,11 +35,12 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
         SeasonPatches.Perks = perks;
         SeasonPatches.Traders = traderPerks;
         SeasonPatches.Hideout = hideoutPerks;
+        SeasonPatches.Restarts = restarts;
         foreach (AbstractPatch patch in new AbstractPatch[]
         {
             new MapListPatch(), new RaidMapPatch(), new SquadChancePatch(), new CarPatch(), new QuestListPatch(),
             new RequestPatch(), new ModePatch(), new CardPatch(), new LauncherListPatch(), new NamePatch(),
-            new ReservedNamePatch(), new CreationPatch(), new LoginPatch(),
+            new ReservedNamePatch(), new CreationPatch(), new LoginPatch(), new RaidEndPatch(),
             new ServicesPatch(), new BarterPatch(), new InsurancePricePatch(), new InsurancePayPatch(), new HideoutPatch()
         })
             patch.Enable();
