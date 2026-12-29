@@ -72,6 +72,12 @@ public sealed class Characters(SaveServer saves, HashUtil hash, GameController g
 
     internal void HideSeasonSaves(List<MiniProfile> profiles) => profiles.RemoveAll(p => Main(p.ProfileId) != p.ProfileId);
 
+    // his quests are the season, and normally he is one of the last traders to open up
+    internal void UnlockPeacekeeper(MongoId id)
+    {
+        if (IsSeason(id) && saves.GetProfile(id).CharacterData?.PmcData?.TradersInfo?.TryGetValue(TraderPerks.Peacekeeper, out var him) == true) him.Unlocked = true;
+    }
+
     // both characters may carry the same name
     internal bool NameIsMine(string name, MongoId id)
     {

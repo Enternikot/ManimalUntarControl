@@ -155,6 +155,7 @@ internal sealed class LoginPatch : AbstractPatch
     [PatchPrefix]
     private static void Prefix(MongoId sessionId)
     {
+        SeasonPatches.Characters.UnlockPeacekeeper(sessionId);
         SeasonPatches.Perks.SendMail(sessionId);
         SeasonPatches.Restarts.StartOver(sessionId);
     }
