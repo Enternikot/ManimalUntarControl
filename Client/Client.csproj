@@ -17,4 +17,30 @@
     <Reference Include="$(Interop)\Il2Cppmscorlib.dll;$(Interop)\Il2CppSystem.dll;$(Interop)\Il2CppSystem.Core.dll;$(Interop)\UnityEngine.CoreModule.dll;$(Interop)\UnityEngine.AudioModule.dll;$(Interop)\UnityEngine.AssetBundleModule.dll;$(Interop)\UnityEngine.PhysicsModule.dll;$(Interop)\UnityEngine.AIModule.dll;$(Interop)\Assembly-CSharp.dll;$(Interop)\Comfort.dll;$(Interop)\CoreServices.dll;$(Interop)\Comfort.Unity.dll;$(Interop)\Newtonsoft.Json.dll;$(Interop)\PlayerEnums.dll;$(Interop)\BitPacking.dll;$(Interop)\Diz.Binding.dll;$(Interop)\Sirenix.Serialization.dll;$(Interop)\UnityEngine.UI.dll;$(Interop)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(GameRoot)\BepInEx\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
   </ItemGroup>
+  <!-- dotnet build Client/Client.csproj -c Release -t:PackageModForDistribution -->
+  <Target Name="PackageModForDistribution" DependsOnTargets="Build">
+    <PropertyGroup>
+      <_Root>$(MSBuildThisFileDirectory)..\</_Root>
+      <_Stage>$(MSBuildProjectDirectory)\obj\Package</_Stage>
+      <_Plugin>$(_Stage)\BepInEx\plugins\$(ModDisplayName)</_Plugin>
+      <_Server>$(_Stage)\SPT_Runtime\user\mods\$(ModDisplayName)</_Server>
+      <_Zip>$(_Root)$(ModDisplayName)-$(ModVersion).zip</_Zip>
+    </PropertyGroup>
+    <Error Condition="'$(Configuration)' != 'Release' Or '$(Testing)' == 'true'" Text="Package a Release build without the test commands." />
+    <Error Condition="Exists('$(_Zip)')" Text="$(_Zip) exists already. Bump ModVersion or move it away." />
+    <MSBuild Projects="$(_Root)Server\Server.csproj" Targets="Restore;Build" Properties="Configuration=Release" />
+    <ItemGroup>
+      <_Data Include="$(_Root)data\**\*.json" />
+      <_Paint Include="paint\*.dxt5" />
+      <_Sounds Include="sounds\*.bundle" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_Stage)" />
+    <Copy SourceFiles="$(TargetPath);$(_Root)LICENSE" DestinationFolder="$(_Plugin)" />
+    <Copy SourceFiles="@(_Paint)" DestinationFolder="$(_Plugin)\paint" />
+    <Copy SourceFiles="@(_Sounds)" DestinationFolder="$(_Plugin)\sounds" />
+    <Copy SourceFiles="$(_Root)Server\bin\Release\$(TargetFramework)\Manimal-UntarControl.Server.dll;$(_Root)Server\config.json;$(_Root)LICENSE" DestinationFolder="$(_Server)" />
+    <Copy SourceFiles="@(_Data)" DestinationFiles="@(_Data->'$(_Server)\data\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(_Stage)" DestinationFile="$(_Zip)" />
+    <Message Text="Packaged: $(_Zip)" Importance="high" />
+  </Target>
 </Project>
