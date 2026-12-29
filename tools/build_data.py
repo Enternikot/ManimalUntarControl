@@ -56,13 +56,10 @@ GEAR = ['Headwear', 'Earpiece', 'FaceCover', 'ArmorVest', 'Eyewear', 'ArmBand', 
         'FirstPrimaryWeapon', 'SecondPrimaryWeapon', 'Holster', 'Scabbard']
 WEAPONS = {'FirstPrimaryWeapon', 'SecondPrimaryWeapon', 'Holster'}
 
-# live's name pool isn't in any source, so these are plain surnames from countries that send peacekeepers
-NAMES = '''Adhikari Agyeman Ahlberg Ansah Asante Azevedo Bajwa Barros Basnet Bergeron Bhandari Boateng Brennan Byrne
-Castellano Chaudhry Choi Conteh Cruz Dahal Daly Diallo Diop Duarte Eriksen Fernandes Ferreira Fitzgerald Gurung Haddad
-Haile Hansen Haque Hossain Islam Jansen Joshi Karki Kebede Keita Kim Koroma Lahti Larsen Lefebvre Lindqvist Magar
-Mendoza Mensah Molina Moreau Murphy Mwangi Nakamura Ndiaye Nguyen Niemi Nkurunziza Novak Nyarko O'Connor Okafor Olsen
-Osei Owusu Park Pereira Quinn Rahman Rai Ramos Rossi Roy Sarr Sharma Silva Sow Tamang Tesfaye Thapa Toure Traore Uddin
-Vasquez Virtanen Weber Wickramasinghe Yadav Yilmaz Zahra'''.split()
+# names read off live kill lists. live pairs any first name with any last name, and so does the server here
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'un_names.txt'), encoding='utf-8') as f:
+    SEEN = [l.strip().split(' ', 1) for l in f if l.strip()]
+FIRST, LAST = (sorted({n[i] for n in SEEN}) for i in (0, 1))
 
 UNIFORM = {'body': '6ab3e2a9326d54f0940bfba8', 'feet': ['6ab3e21c81644d4e6d07f612', '6ab3e25a326d54f0940bfba4']}
 WOODLAND = {'body': '6b0ec13582c7cd54ee0eeb0a', 'feet': ['6b0ec19baf18796d6d0965e9', '6b0ec1c27412fbf8fb0a96f4']}
@@ -123,7 +120,7 @@ def is_a(tpl, parent):
     return False
 
 
-# gear Battlestate's own clips show on each unit that 30 live samples a role happened to miss, in samples out of 15.
+# gear Battlestate's own clips show on each unit that the first 30 live samples a role happened to miss, in samples out of 15.
 # https://www.youtube.com/shorts/jiQ8Ub6dMXM (reaction force) and https://www.youtube.com/shorts/UlG2TzLremc (patrol)
 SHOWN = {
     'untarQRF': {'FirstPrimaryWeapon': {'6ae9b09047721861e7031565': 4}, 'TacticalVest': {'6afc3ffc581a8ea8a30ce648': 3, '5f5f41f56760b4138443b352': 3}},
@@ -231,7 +228,7 @@ def soldier(role, mob, base):
 
     look = WOODLAND if role in ('untarSniper', 'untarQRF') else UNIFORM
     b['appearance'].update(body={look['body']: 1}, feet={f: 1 for f in look['feet']}, voice={v: 1 for v in VOICES})
-    b['firstName'], b['lastName'] = NAMES, []
+    b['firstName'], b['lastName'] = FIRST, LAST
     part = b['health']['BodyParts'][0]
     for k, v in HEALTH.items():
         part[k] = {'min': v, 'max': v}

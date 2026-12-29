@@ -24,10 +24,10 @@
  },
  "chances": {
   "equipment": {
-   "Headwear": 100,
+   "Headwear": 98,
    "Earpiece": 100,
    "FaceCover": 100,
-   "ArmorVest": 20,
+   "ArmorVest": 29,
    "Eyewear": 100,
    "ArmBand": 0,
    "TacticalVest": 100,
@@ -2241,96 +2241,60 @@
   "useSimpleAnimator": false
  },
  "firstName": [
-  "Adhikari",
-  "Agyeman",
-  "Ahlberg",
-  "Ansah",
-  "Asante",
-  "Azevedo",
-  "Bajwa",
-  "Barros",
-  "Basnet",
-  "Bergeron",
-  "Bhandari",
-  "Boateng",
-  "Brennan",
-  "Byrne",
-  "Castellano",
-  "Chaudhry",
-  "Choi",
-  "Conteh",
-  "Cruz",
-  "Dahal",
-  "Daly",
-  "Diallo",
-  "Diop",
-  "Duarte",
-  "Eriksen",
-  "Fernandes",
-  "Ferreira",
-  "Fitzgerald",
-  "Gurung",
-  "Haddad",
-  "Haile",
-  "Hansen",
-  "Haque",
-  "Hossain",
-  "Islam",
-  "Jansen",
-  "Joshi",
-  "Karki",
-  "Kebede",
-  "Keita",
-  "Kim",
-  "Koroma",
-  "Lahti",
-  "Larsen",
-  "Lefebvre",
-  "Lindqvist",
-  "Magar",
-  "Mendoza",
-  "Mensah",
-  "Molina",
-  "Moreau",
-  "Murphy",
-  "Mwangi",
-  "Nakamura",
-  "Ndiaye",
-  "Nguyen",
-  "Niemi",
-  "Nkurunziza",
-  "Novak",
-  "Nyarko",
-  "O'Connor",
-  "Okafor",
-  "Olsen",
-  "Osei",
-  "Owusu",
-  "Park",
-  "Pereira",
-  "Quinn",
-  "Rahman",
-  "Rai",
-  "Ramos",
-  "Rossi",
+  "Aaron",
+  "Adam",
+  "Adrian",
+  "Albert",
+  "Alex",
+  "Anton",
+  "Arthur",
+  "Austin",
+  "Ben",
+  "Benjamin",
+  "Carl",
+  "Christian",
+  "Dan",
+  "Daniel",
+  "Diego",
+  "Dutch",
+  "Edward",
+  "Emil",
+  "Enzo",
+  "Eric",
+  "Gabriel",
+  "George",
+  "Gordon",
+  "Hugo",
+  "Jack",
+  "Jacob",
+  "Jason",
+  "John",
+  "Jonas",
+  "Kai",
+  "Leon",
+  "Luke",
+  "Mark",
+  "Martin",
+  "Matteo",
+  "Michael",
+  "Nathan",
+  "Nick",
+  "Noah",
+  "Oliver",
+  "Patrick",
+  "Paul",
+  "Pierre",
+  "Richard",
+  "Robert",
   "Roy",
-  "Sarr",
-  "Sharma",
-  "Silva",
-  "Sow",
-  "Tamang",
-  "Tesfaye",
-  "Thapa",
-  "Toure",
-  "Traore",
-  "Uddin",
-  "Vasquez",
-  "Virtanen",
-  "Weber",
-  "Wickramasinghe",
-  "Yadav",
-  "Yilmaz",
-  "Zahra"
+  "Saul",
+  "Sergio",
+  "Simon",
+  "Stephen",
+  "Thomas",
+  "Tim",
+  "Tony",
+  "Vincent"
  ],
  "generation": {
   "items": {
@@ -2552,69 +2516,71 @@
  "inventory": {
   "equipment": {
    "Headwear": {
-    "5aa2ba19e5b5b00014028f4e": 4,
-    "6ab4c9853019a2ab3f0fdd0e": 16,
+    "5aa2ba19e5b5b00014028f4e": 6,
+    "6ab4c9853019a2ab3f0fdd0e": 21,
     "6afc491153ea725edb0b2b3f": 6,
-    "6ae1d9fd18e64747350f6566": 4
+    "6ae1d9fd18e64747350f6566": 8,
+    "5aa7d03ae5b5b00016327db5": 3
    },
    "Earpiece": {
-    "6a56665a3b664c6b2c0d784a": 7,
-    "5aa2ba71e5b5b000137b758f": 3,
-    "5e4d34ca86f774264f758330": 9,
-    "693bb59250fafa102607aeb7": 6,
-    "5645bcc04bdc2d363b8b4572": 2,
-    "5c165d832e2216398b5a7e36": 3
+    "6a56665a3b664c6b2c0d784a": 12,
+    "5aa2ba71e5b5b000137b758f": 4,
+    "5e4d34ca86f774264f758330": 12,
+    "693bb59250fafa102607aeb7": 7,
+    "5645bcc04bdc2d363b8b4572": 5,
+    "5c165d832e2216398b5a7e36": 5
    },
    "FaceCover": {
-    "67a5f968fafb8efd440694b6": 9,
-    "572b7f1624597762ae139822": 5,
-    "5bd073a586f7747e6f135799": 6,
+    "67a5f968fafb8efd440694b6": 10,
+    "572b7f1624597762ae139822": 7,
+    "5bd073a586f7747e6f135799": 9,
     "572b7fa524597762b747ce82": 5,
-    "5ab8f39486f7745cd93a1cca": 2,
-    "69c12d74e0921a7ebc0f0a58": 2,
-    "5b432f3d5acfc4704b4a1dfb": 1
+    "5ab8f39486f7745cd93a1cca": 7,
+    "69c12d74e0921a7ebc0f0a58": 3,
+    "5b432f3d5acfc4704b4a1dfb": 4
    },
    "ArmorVest": {
-    "64abd93857958b4249003418": 3,
-    "5648a7494bdc2d9d488b4583": 3
+    "64abd93857958b4249003418": 9,
+    "5648a7494bdc2d9d488b4583": 4
    },
    "Eyewear": {
-    "5c1a1cc52e221602b3136e3d": 10,
-    "6b00296ec75b99d5060419a9": 4,
+    "5c1a1cc52e221602b3136e3d": 16,
+    "6b00296ec75b99d5060419a9": 7,
     "5aa2b923e5b5b000137b7589": 1,
-    "5d5fca1ea4b93635fd598c07": 8,
-    "5aa2b9aee5b5b00015693121": 4,
-    "5d6d2ef3a4b93618084f58bd": 3
+    "5d5fca1ea4b93635fd598c07": 10,
+    "5aa2b9aee5b5b00015693121": 5,
+    "5d6d2ef3a4b93618084f58bd": 6
    },
    "ArmBand": {},
    "TacticalVest": {
-    "628dc750b910320f4c27a732": 6,
-    "5b44cad286f77402a54ae7e5": 8,
-    "628cd624459354321c4b7fa2": 5,
-    "69b124822c6ed131290d921f": 1,
-    "5d5d85c586f774279a21cbdb": 2,
+    "628dc750b910320f4c27a732": 9,
+    "5b44cad286f77402a54ae7e5": 12,
+    "628cd624459354321c4b7fa2": 6,
+    "69b124822c6ed131290d921f": 3,
+    "5d5d85c586f774279a21cbdb": 3,
     "61bcc89aef0f505f0c6cd0fc": 5,
-    "5d5d8ca986f7742798716522": 1,
-    "5b44c8ea86f7742d1627baf1": 1,
+    "5d5d8ca986f7742798716522": 4,
+    "5b44c8ea86f7742d1627baf1": 2,
     "5f5f41f56760b4138443b352": 1
    },
    "Backpack": {
-    "5f5e467b0bc58666c37e7821": 8,
-    "6038d614d10cbf667352dd44": 11,
-    "67458794e21e5d724e066976": 3,
-    "6034d2d697633951dc245ea6": 5,
-    "618cfae774bb2d036a049e7c": 3
+    "5f5e467b0bc58666c37e7821": 11,
+    "6038d614d10cbf667352dd44": 17,
+    "67458794e21e5d724e066976": 4,
+    "6034d2d697633951dc245ea6": 9,
+    "618cfae774bb2d036a049e7c": 4
    },
    "FirstPrimaryWeapon": {
-    "5bfea6e90db834001b7347f3": 30
+    "5bfea6e90db834001b7347f3": 45
    },
    "SecondPrimaryWeapon": {},
    "Holster": {
-    "5cadc190ae921500103bb3b6": 28,
-    "63088377b5cd696784087147": 2
+    "5cadc190ae921500103bb3b6": 41,
+    "63088377b5cd696784087147": 3,
+    "56d59856d2720bd8418b456a": 1
    },
    "Scabbard": {
-    "54491bb74bdc2d09088b4567": 30
+    "54491bb74bdc2d09088b4567": 45
    },
    "Pockets": {
     "5af99e9186f7747c447120b8": 1
@@ -2625,74 +2591,82 @@
   },
   "Ammo": {
    "Caliber762x51": {
-    "6768c25aa7b238f14a08d3f6": 30
+    "6768c25aa7b238f14a08d3f6": 45
    },
    "Caliber9x19PARA": {
-    "64b7bbb74b75259c590fa897": 30
+    "64b7bbb74b75259c590fa897": 45
    }
   },
   "items": {
    "Backpack": {
     "590a3b0486f7743954552bdb": 1,
-    "60098b1705871270cd5352a1": 9,
-    "5d4041f086f7743cac3f22a7": 8,
-    "5d40412b86f7743cb332ac3a": 5,
+    "60098b1705871270cd5352a1": 16,
+    "5d4041f086f7743cac3f22a7": 16,
+    "5d40412b86f7743cb332ac3a": 6,
     "5c05300686f7746dce784e5d": 1,
     "5e2af00086f7746d3f3c33f7": 1,
     "59e361e886f774176c10a2a5": 2,
     "5c06782b86f77426df5407d2": 2,
-    "5c12688486f77426843c7d32": 4,
-    "590c5f0d86f77413997acfab": 20,
+    "5c12688486f77426843c7d32": 8,
+    "590c5f0d86f77413997acfab": 28,
     "59e36c6f86f774176c10a2a7": 1,
-    "544fb45d4bdc2dee738b4568": 9,
-    "544fb5454bdc2df8738b456a": 7,
-    "5e2af02c86f7746d420957d4": 1,
-    "5d1b3f2d86f774253763b735": 5,
+    "544fb45d4bdc2dee738b4568": 17,
+    "544fb5454bdc2df8738b456a": 12,
+    "5e2af02c86f7746d420957d4": 2,
+    "5d1b3f2d86f774253763b735": 7,
     "590c645c86f77412b01304d9": 2,
     "5734781f24597737e04bf32a": 2,
     "5e2af47786f7746d404f3aaa": 1,
     "590a3c0a86f774385a33c450": 1,
-    "619cc01e0a7c3a1a2731940c": 3,
+    "619cc01e0a7c3a1a2731940c": 4,
     "590c621186f774138d11ea29": 2,
-    "5734795124597738002c6176": 6,
-    "590c651286f7741e566b6461": 1,
+    "5734795124597738002c6176": 10,
+    "590c651286f7741e566b6461": 2,
     "5d1b309586f77425227d1676": 1,
-    "5c13cef886f774072e618e82": 5,
+    "5c13cef886f774072e618e82": 8,
     "590a3d9c86f774385926e510": 1,
-    "5d03775b86f774203e7e0c4b": 1,
+    "5d03775b86f774203e7e0c4b": 2,
     "6389c6c7dbfd5e4b95197e68": 2,
     "69bb41c03b5fb75517065960": 1,
     "59e3606886f77417674759a5": 2,
     "590a391c86f774385a33c404": 1,
-    "68f25eef19a2b503d70dc291": 1,
-    "590a3cd386f77436f20848cb": 1
+    "68f25eef19a2b503d70dc291": 2,
+    "590a3cd386f77436f20848cb": 1,
+    "5d1b3a5d86f774252167ba22": 4,
+    "573475fb24597737fb1379e1": 1,
+    "59e3596386f774176c10a2a2": 1,
+    "5909e99886f7740c983b9984": 1,
+    "590c37d286f77443be3d7827": 2,
+    "69f9d60b5de6674f08060f2a": 1,
+    "5d403f9186f7743cac3f229b": 1,
+    "5c06779c86f77426e00dd782": 1
    },
    "Pockets": {
-    "5e2af37686f774755a234b65": 26,
-    "5f4f9eb969cdc30ff33f09db": 8,
-    "544fb6cc4bdc2d34748b456e": 7,
+    "5e2af37686f774755a234b65": 38,
+    "5f4f9eb969cdc30ff33f09db": 11,
+    "544fb6cc4bdc2d34748b456e": 10,
     "5448fee04bdc2dbc018b4567": 3,
-    "544fb3f34bdc2d03748b456a": 4,
-    "5991b51486f77447b112d44f": 5,
-    "61605e13ffa6e502ac5e7eef": 5,
-    "573476d324597737da2adc13": 6,
-    "5672cb124bdc2d1a0f8b4568": 5,
+    "544fb3f34bdc2d03748b456a": 6,
+    "5991b51486f77447b112d44f": 9,
+    "61605e13ffa6e502ac5e7eef": 11,
+    "573476d324597737da2adc13": 12,
+    "5672cb124bdc2d1a0f8b4568": 8,
     "573476f124597737e04bf328": 3,
-    "60098af40accd37ef2175f27": 5,
+    "60098af40accd37ef2175f27": 8,
     "590c651286f7741e566b6461": 1,
-    "590c621186f774138d11ea29": 2,
-    "5751a25924597722c463c472": 4,
-    "62a0a16d0b9d3c46de5b6e97": 1
+    "590c621186f774138d11ea29": 4,
+    "5751a25924597722c463c472": 7,
+    "62a0a16d0b9d3c46de5b6e97": 2
    },
    "SecuredContainer": {
-    "6768c25aa7b238f14a08d3f6": 30,
-    "64b7bbb74b75259c590fa897": 30
+    "6768c25aa7b238f14a08d3f6": 45,
+    "64b7bbb74b75259c590fa897": 45
    },
    "SpecialLoot": {},
    "TacticalVest": {
-    "60098ad7c2240c0fe85c570a": 28,
-    "60098af40accd37ef2175f27": 11,
-    "5e8488fa988a8701445df1e4": 5
+    "60098ad7c2240c0fe85c570a": 41,
+    "60098af40accd37ef2175f27": 15,
+    "5e8488fa988a8701445df1e4": 6
    }
   },
   "mods": {
@@ -2783,6 +2757,28 @@
     ],
     "mod_sight_front": [
      "630765777d50ff5e8a1ea718"
+    ]
+   },
+   "56d59856d2720bd8418b456a": {
+    "mod_barrel": [
+     "56d5a1f7d2720bb3418b456a"
+    ],
+    "mod_pistol_grip": [
+     "56d5a2bbd2720bb8418b456a"
+    ],
+    "mod_reciever": [
+     "56d5a407d2720bb3418b456b"
+    ],
+    "mod_magazine": [
+     "56d59948d2720bb7418b4582"
+    ]
+   },
+   "56d5a407d2720bb3418b456b": {
+    "mod_sight_rear": [
+     "56d5a77ed2720b90418b4568"
+    ],
+    "mod_sight_front": [
+     "56d5a661d2720bd8418b456b"
     ]
    },
    "628dc750b910320f4c27a732": {
@@ -2908,12 +2904,23 @@
     "soft_armor_right": [
      "6572eb3b04ee6483ef03988a"
     ]
+   },
+   "5aa7d03ae5b5b00016327db5": {
+    "helmet_back": [
+     "654a91068e1ce698150fd1e2"
+    ],
+    "helmet_ears": [
+     "654a9189bcc67a392b056c79"
+    ],
+    "helmet_top": [
+     "654a90aff4f81a421b0a7c86"
+    ]
    }
   },
   "weaponBuilds": {
    "5bfea6e90db834001b7347f3": [
     {
-     "weight": 17,
+     "weight": 25,
      "items": [
       {
        "_id": "d17f6dee722fd797182a8dac",
@@ -2964,7 +2971,7 @@
      ]
     },
     {
-     "weight": 13,
+     "weight": 20,
      "items": [
       {
        "_id": "8e433700a2e81ebdc84c8ca5",
@@ -3023,7 +3030,7 @@
    ],
    "5cadc190ae921500103bb3b6": [
     {
-     "weight": 28,
+     "weight": 41,
      "items": [
       {
        "_id": "d54f9a916a9ceb62cfd73e4c",
@@ -3076,7 +3083,7 @@
    ],
    "63088377b5cd696784087147": [
     {
-     "weight": 2,
+     "weight": 3,
      "items": [
       {
        "_id": "1f4070ccdab35ea72aaa9c02",
@@ -3114,12 +3121,59 @@
       }
      ]
     }
+   ],
+   "56d59856d2720bd8418b456a": [
+    {
+     "weight": 1,
+     "items": [
+      {
+       "_id": "b525810b6fcb3dfd1cb207b1",
+       "_tpl": "56d59856d2720bd8418b456a"
+      },
+      {
+       "_id": "bb477e8482720075c7f1ba36",
+       "_tpl": "56d5a1f7d2720bb3418b456a",
+       "parentId": "b525810b6fcb3dfd1cb207b1",
+       "slotId": "mod_barrel"
+      },
+      {
+       "_id": "11d17d19164c7a767420aad6",
+       "_tpl": "56d5a2bbd2720bb8418b456a",
+       "parentId": "b525810b6fcb3dfd1cb207b1",
+       "slotId": "mod_pistol_grip"
+      },
+      {
+       "_id": "f4e1a302dd47bfb1e6691246",
+       "_tpl": "56d5a407d2720bb3418b456b",
+       "parentId": "b525810b6fcb3dfd1cb207b1",
+       "slotId": "mod_reciever"
+      },
+      {
+       "_id": "499040f996178422ba3e8984",
+       "_tpl": "56d5a77ed2720b90418b4568",
+       "parentId": "f4e1a302dd47bfb1e6691246",
+       "slotId": "mod_sight_rear"
+      },
+      {
+       "_id": "67ade436df320ea63565bac5",
+       "_tpl": "56d5a661d2720bd8418b456b",
+       "parentId": "f4e1a302dd47bfb1e6691246",
+       "slotId": "mod_sight_front"
+      },
+      {
+       "_id": "020eed067df78a8d6528bfbe",
+       "_tpl": "56d59948d2720bb7418b4582",
+       "parentId": "b525810b6fcb3dfd1cb207b1",
+       "slotId": "mod_magazine"
+      }
+     ]
+    }
    ]
   },
   "equipmentBuilds": {
    "628dc750b910320f4c27a732": [
     {
-     "weight": 6,
+     "weight": 9,
      "items": [
       {
        "_id": "f87ef5f8db43ed960e7b4557",
@@ -3172,7 +3226,7 @@
    ],
    "5b44cad286f77402a54ae7e5": [
     {
-     "weight": 8,
+     "weight": 12,
      "items": [
       {
        "_id": "eceece634818d7293f05ebb8",
@@ -3207,7 +3261,7 @@
    ],
    "628cd624459354321c4b7fa2": [
     {
-     "weight": 5,
+     "weight": 6,
      "items": [
       {
        "_id": "d22975cb196205ab21eacd97",
@@ -3253,7 +3307,7 @@
    ],
    "6ae1d9fd18e64747350f6566": [
     {
-     "weight": 4,
+     "weight": 8,
      "items": [
       {
        "_id": "03125fdf0cf9d493b1e657a0",
@@ -3288,7 +3342,7 @@
    ],
    "64abd93857958b4249003418": [
     {
-     "weight": 3,
+     "weight": 9,
      "items": [
       {
        "_id": "a2f28b74af49e09af7dd7d3a",
@@ -3335,7 +3389,7 @@
    ],
    "5648a7494bdc2d9d488b4583": [
     {
-     "weight": 3,
+     "weight": 4,
      "items": [
       {
        "_id": "1d8142e61f338dea90ef4f32",
@@ -3420,6 +3474,35 @@
       }
      ]
     }
+   ],
+   "5aa7d03ae5b5b00016327db5": [
+    {
+     "weight": 3,
+     "items": [
+      {
+       "_id": "ec26227f6edf966b795a7436",
+       "_tpl": "5aa7d03ae5b5b00016327db5"
+      },
+      {
+       "_id": "fb2440d2c282309d4fe7a813",
+       "_tpl": "654a91068e1ce698150fd1e2",
+       "parentId": "ec26227f6edf966b795a7436",
+       "slotId": "helmet_back"
+      },
+      {
+       "_id": "3cebab7cd0c7694b35b8cff3",
+       "_tpl": "654a9189bcc67a392b056c79",
+       "parentId": "ec26227f6edf966b795a7436",
+       "slotId": "helmet_ears"
+      },
+      {
+       "_id": "fd278e13b6907064305407b7",
+       "_tpl": "654a90aff4f81a421b0a7c86",
+       "parentId": "ec26227f6edf966b795a7436",
+       "slotId": "helmet_top"
+      }
+     ]
+    }
    ]
   },
   "modWeights": {
@@ -3427,27 +3510,27 @@
     "mod_stock": {
      "empty": 0,
      "items": {
-      "5bfeb32b0db834001a6694d9": 17,
-      "5d25d0ac8abbc3054f3e61f7": 13
+      "5bfeb32b0db834001a6694d9": 25,
+      "5d25d0ac8abbc3054f3e61f7": 20
      }
     },
     "mod_barrel": {
      "empty": 0,
      "items": {
-      "5bfebc320db8340019668d79": 30
+      "5bfebc320db8340019668d79": 45
      }
     },
     "mod_mount": {
      "empty": 0,
      "items": {
-      "5bfebc5e0db834001a6694e5": 30
+      "5bfebc5e0db834001a6694e5": 45
      }
     },
     "mod_magazine": {
      "empty": 0,
      "items": {
-      "5bfea7ad0db834001c38f1ee": 17,
-      "5d25a6538abbc306c62e630d": 13
+      "5bfea7ad0db834001c38f1ee": 25,
+      "5d25a6538abbc306c62e630d": 20
      }
     }
    },
@@ -3455,7 +3538,7 @@
     "mod_tactical": {
      "empty": 0,
      "items": {
-      "6644920d49817dc7d505ca71": 17
+      "6644920d49817dc7d505ca71": 25
      }
     }
    },
@@ -3463,8 +3546,8 @@
     "mod_muzzle": {
      "empty": 0,
      "items": {
-      "5d270b3c8abbc3105335cfb8": 17,
-      "5cdd7693d7f00c0010373aa5": 13
+      "5d270b3c8abbc3105335cfb8": 25,
+      "5cdd7693d7f00c0010373aa5": 20
      }
     }
    },
@@ -3472,8 +3555,8 @@
     "mod_scope": {
      "empty": 0,
      "items": {
-      "57c5ac0824597754771e88a9": 17,
-      "68caad7f933990601c07f47c": 13
+      "57c5ac0824597754771e88a9": 25,
+      "68caad7f933990601c07f47c": 20
      }
     }
    },
@@ -3481,7 +3564,7 @@
     "mod_mount_000": {
      "empty": 0,
      "items": {
-      "671126a210d67adb5b08e925": 13
+      "671126a210d67adb5b08e925": 20
      }
     }
    },
@@ -3489,7 +3572,7 @@
     "mod_bipod": {
      "empty": 0,
      "items": {
-      "5888961624597754281f93f3": 13
+      "5888961624597754281f93f3": 20
      }
     }
    },
@@ -3497,25 +3580,25 @@
     "mod_barrel": {
      "empty": 0,
      "items": {
-      "5cadc1c6ae9215000f2775a4": 28
+      "5cadc1c6ae9215000f2775a4": 41
      }
     },
     "mod_pistol_grip": {
      "empty": 0,
      "items": {
-      "5cadc431ae921500113bb8d5": 28
+      "5cadc431ae921500113bb8d5": 41
      }
     },
     "mod_reciever": {
      "empty": 0,
      "items": {
-      "5cadc55cae921500103bb3be": 28
+      "5cadc55cae921500103bb3be": 41
      }
     },
     "mod_magazine": {
      "empty": 0,
      "items": {
-      "5cadc2e0ae9215051e1c21e7": 28
+      "5cadc2e0ae9215051e1c21e7": 41
      }
     }
    },
@@ -3523,7 +3606,7 @@
     "mod_muzzle": {
      "empty": 0,
      "items": {
-      "5cadc390ae921500126a77f1": 28
+      "5cadc390ae921500126a77f1": 41
      }
     }
    },
@@ -3531,13 +3614,13 @@
     "mod_sight_rear": {
      "empty": 0,
      "items": {
-      "5cadd940ae9215051e1c2316": 28
+      "5cadd940ae9215051e1c2316": 41
      }
     },
     "mod_sight_front": {
      "empty": 0,
      "items": {
-      "5cadd919ae921500126a77f3": 28
+      "5cadd919ae921500126a77f3": 41
      }
     }
    },
@@ -3545,19 +3628,19 @@
     "mod_barrel": {
      "empty": 0,
      "items": {
-      "630764fea987397c0816d219": 2
+      "630764fea987397c0816d219": 3
      }
     },
     "mod_reciever": {
      "empty": 0,
      "items": {
-      "63075cc5962d0247b029dc2a": 2
+      "63075cc5962d0247b029dc2a": 3
      }
     },
     "mod_magazine": {
      "empty": 0,
      "items": {
-      "63076701a987397c0816d21b": 2
+      "63076701a987397c0816d21b": 3
      }
     }
    },
@@ -3565,13 +3648,53 @@
     "mod_sight_rear": {
      "empty": 0,
      "items": {
-      "630765cb962d0247b029dc45": 2
+      "630765cb962d0247b029dc45": 3
      }
     },
     "mod_sight_front": {
      "empty": 0,
      "items": {
-      "630765777d50ff5e8a1ea718": 2
+      "630765777d50ff5e8a1ea718": 3
+     }
+    }
+   },
+   "56d59856d2720bd8418b456a": {
+    "mod_barrel": {
+     "empty": 0,
+     "items": {
+      "56d5a1f7d2720bb3418b456a": 1
+     }
+    },
+    "mod_pistol_grip": {
+     "empty": 0,
+     "items": {
+      "56d5a2bbd2720bb8418b456a": 1
+     }
+    },
+    "mod_reciever": {
+     "empty": 0,
+     "items": {
+      "56d5a407d2720bb3418b456b": 1
+     }
+    },
+    "mod_magazine": {
+     "empty": 0,
+     "items": {
+      "56d59948d2720bb7418b4582": 1
+     }
+    }
+   },
+   "56d5a407d2720bb3418b456b": {
+    "mod_sight_rear": {
+     "empty": 0,
+     "items": {
+      "56d5a77ed2720b90418b4568": 1
+     }
+    },
+    "mod_sight_front": {
+     "empty": 0,
+     "items": {
+      "56d5a661d2720bd8418b456b": 1
      }
     }
    },
@@ -3579,43 +3702,43 @@
     "Back_plate": {
      "empty": 0,
      "items": {
-      "656fa25e94b480b8a500c0e0": 6
+      "656fa25e94b480b8a500c0e0": 9
      }
     },
     "Front_plate": {
      "empty": 0,
      "items": {
-      "656fa25e94b480b8a500c0e0": 6
+      "656fa25e94b480b8a500c0e0": 9
      }
     },
     "Groin": {
      "empty": 0,
      "items": {
-      "6572f1f7ea457732140ce879": 6
+      "6572f1f7ea457732140ce879": 9
      }
     },
     "Soft_armor_back": {
      "empty": 0,
      "items": {
-      "6572f1d60103b4a3270332db": 6
+      "6572f1d60103b4a3270332db": 9
      }
     },
     "Soft_armor_front": {
      "empty": 0,
      "items": {
-      "6572f1ca4c8d903cc60c874e": 6
+      "6572f1ca4c8d903cc60c874e": 9
      }
     },
     "Soft_armor_left": {
      "empty": 0,
      "items": {
-      "6572f1e10103b4a3270332df": 6
+      "6572f1e10103b4a3270332df": 9
      }
     },
     "soft_armor_right": {
      "empty": 0,
      "items": {
-      "6572f1edea457732140ce875": 6
+      "6572f1edea457732140ce875": 9
      }
     }
    },
@@ -3623,25 +3746,25 @@
     "Back_plate": {
      "empty": 0,
      "items": {
-      "656fae5f7c2d57afe200c0d7": 8
+      "656fae5f7c2d57afe200c0d7": 12
      }
     },
     "Front_plate": {
      "empty": 0,
      "items": {
-      "656fae5f7c2d57afe200c0d7": 8
+      "656fae5f7c2d57afe200c0d7": 12
      }
     },
     "Soft_armor_back": {
      "empty": 0,
      "items": {
-      "6575bca0dc9932aed601c5d7": 8
+      "6575bca0dc9932aed601c5d7": 12
      }
     },
     "Soft_armor_front": {
      "empty": 0,
      "items": {
-      "6575bc88c6700bd6b40e8a57": 8
+      "6575bc88c6700bd6b40e8a57": 12
      }
     }
    },
@@ -3649,13 +3772,13 @@
     "Back_plate": {
      "empty": 0,
      "items": {
-      "64afdcb83efdfea28601d041": 5
+      "64afdcb83efdfea28601d041": 6
      }
     },
     "Front_plate": {
      "empty": 0,
      "items": {
-      "64afdcb83efdfea28601d041": 5
+      "64afdcb83efdfea28601d041": 6
      }
     }
    },
@@ -3677,25 +3800,25 @@
     "Helmet_back": {
      "empty": 0,
      "items": {
-      "654a91068e1ce698150fd1e2": 4
+      "654a91068e1ce698150fd1e2": 8
      }
     },
     "Helmet_ears": {
      "empty": 0,
      "items": {
-      "654a9189bcc67a392b056c79": 4
+      "654a9189bcc67a392b056c79": 8
      }
     },
     "Helmet_top": {
      "empty": 0,
      "items": {
-      "654a90aff4f81a421b0a7c86": 4
+      "654a90aff4f81a421b0a7c86": 8
      }
     },
     "mod_equipment_001": {
      "empty": 0,
      "items": {
-      "6b083f5ce57ee2c15b027fc8": 4
+      "6b083f5ce57ee2c15b027fc8": 8
      }
     }
    },
@@ -3703,37 +3826,37 @@
     "Back_plate": {
      "empty": 0,
      "items": {
-      "656fb0bd7c2d57afe200c0dc": 3
+      "656fb0bd7c2d57afe200c0dc": 9
      }
     },
     "Front_plate": {
      "empty": 0,
      "items": {
-      "656fb0bd7c2d57afe200c0dc": 3
+      "656fb0bd7c2d57afe200c0dc": 9
      }
     },
     "Soft_armor_back": {
      "empty": 0,
      "items": {
-      "6570f35cd67d0309980a7acb": 3
+      "6570f35cd67d0309980a7acb": 9
      }
     },
     "Soft_armor_front": {
      "empty": 0,
      "items": {
-      "6570f30b0921c914bf07964c": 3
+      "6570f30b0921c914bf07964c": 9
      }
     },
     "Soft_armor_left": {
      "empty": 0,
      "items": {
-      "6570f3890b4ae5847f060dad": 3
+      "6570f3890b4ae5847f060dad": 9
      }
     },
     "soft_armor_right": {
      "empty": 0,
      "items": {
-      "6570f3bb0b4ae5847f060db2": 3
+      "6570f3bb0b4ae5847f060db2": 9
      }
     }
    },
@@ -3741,25 +3864,25 @@
     "Soft_armor_back": {
      "empty": 0,
      "items": {
-      "65703fa06584602f7d057a8e": 3
+      "65703fa06584602f7d057a8e": 4
      }
     },
     "Soft_armor_front": {
      "empty": 0,
      "items": {
-      "65703d866584602f7d057a8a": 3
+      "65703d866584602f7d057a8a": 4
      }
     },
     "Soft_armor_left": {
      "empty": 0,
      "items": {
-      "65703fe46a912c8b5c03468b": 3
+      "65703fe46a912c8b5c03468b": 4
      }
     },
     "soft_armor_right": {
      "empty": 0,
      "items": {
-      "657040374e67e8ec7a0d261c": 3
+      "657040374e67e8ec7a0d261c": 4
      }
     }
    },
@@ -3806,10 +3929,100 @@
       "6572eb3b04ee6483ef03988a": 5
      }
     }
+   },
+   "5aa7d03ae5b5b00016327db5": {
+    "helmet_back": {
+     "empty": 0,
+     "items": {
+      "654a91068e1ce698150fd1e2": 3
+     }
+    },
+    "helmet_ears": {
+     "empty": 0,
+     "items": {
+      "654a9189bcc67a392b056c79": 3
+     }
+    },
+    "helmet_top": {
+     "empty": 0,
+     "items": {
+      "654a90aff4f81a421b0a7c86": 3
+     }
+    }
    }
   }
  },
- "lastName": [],
+ "lastName": [
+  "Alonso",
+  "Archer",
+  "Bacon",
+  "Becker",
+  "Bengtsson",
+  "Blaze",
+  "Bomba",
+  "Cannon",
+  "Cash",
+  "Champion",
+  "Clarke",
+  "Cobra",
+  "Connor",
+  "Corleone",
+  "Costa",
+  "De Luca",
+  "Demir",
+  "Dijkstra",
+  "Dredd",
+  "Duda",
+  "Eriksen",
+  "Farkas",
+  "Frost",
+  "Golob",
+  "Grace",
+  "Hammer",
+  "Heikkinen",
+  "Hope",
+  "Hustle",
+  "King",
+  "Krieg",
+  "Leclerc",
+  "Lucky",
+  "Lupo",
+  "Lynch",
+  "Maes",
+  "Mario",
+  "McCarthy",
+  "Mercier",
+  "Nyman",
+  "Oblak",
+  "Olsen",
+  "Patriot",
+  "Peeters",
+  "Petit",
+  "Pettersen",
+  "Rambo",
+  "Rubio",
+  "Savage",
+  "Schneider",
+  "Schwarz",
+  "Sharp",
+  "Speed",
+  "Stone",
+  "Strong",
+  "Svensson",
+  "Swift",
+  "Torpedo",
+  "Trigger",
+  "Varga",
+  "Vendetta",
+  "Viper",
+  "Wick",
+  "Wilk",
+  "Wisniewski",
+  "Wojcik",
+  "Wurst",
+  "de Witt",
+  "van der Veen"
+ ],
  "skills": {
   "Common": {
    "BotReload": {
