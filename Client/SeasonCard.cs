@@ -52,11 +52,32 @@ internal sealed class SeasonLogoPatch : ModulePatch
         video.enabled = false;
     }
 
-    private static Sprite Find()
+    internal static Sprite Find()
     {
         foreach (var bundle in AssetBundle.GetAllLoadedAssetBundles_Native())
             if (bundle && bundle.Contains(Logo)) return Il2CppAssets.LoadAsset<Sprite>(bundle, Logo);
         return null;
+    }
+}
+
+// the list of modifiers on the skills page and on other profiles has season 1's logo in its corner
+internal sealed class ModifiersLogoPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(SeasonalPerksList), nameof(SeasonalPerksList.Show));
+
+    [PatchPostfix]
+    private static void Postfix(SeasonalPerksList __instance)
+    {
+        try
+        {
+            var corner = __instance.transform.Find("SeasonLogo");
+            var logo = SeasonLogoPatch.Find();
+            if (!corner || !logo) return;
+            var picture = corner.GetComponent<Image>();
+            picture.sprite = logo;
+            picture.preserveAspect = true;
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Season logo failed: {e}"); }
     }
 }
 

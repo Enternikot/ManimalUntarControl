@@ -16,6 +16,16 @@ public sealed class Season(ModData data, Characters characters, Containers conta
 {
     private readonly ConditionalWeakTable<LocationBase, object> _seasonRaids = new();
 
+    // the season opens exits to both sides of a map, and these spawns stand inside the trailer park exit on customs
+    // and road to customs on shoreline. you'd be out of the raid right after it starts
+    private static readonly HashSet<string> SpawnsInExits =
+    [
+        "62a46181-d31d-4abb-855d-3e24886e171b", "b523d044-6957-4cd1-b039-b653cd4acbe4", "c26390c5-80e1-428e-a11f-5d34d33fcc69",
+        "c838176a-28e6-4871-89a2-827ec044b3f4", "fd246e19-a658-4f37-ad29-43b37ca413a1",
+        "0d4d2d64-9c67-4369-92c6-993bdcc2745f", "11941eb6-c3a3-4386-b873-8afa20560fcf", "7fd13404-5b44-4bff-b18b-b42ff698b52c",
+        "914d1a86-0305-4e7c-b9ab-913ca92c1233", "c2b1f531-0bb7-48f1-9ec8-9adf34f5260e"
+    ];
+
     // the map list hands out the shared maps, so a season player gets copies
     internal void ChangeMapList(LocationsGenerateAllResponse answer, MongoId session)
     {
@@ -81,6 +91,7 @@ public sealed class Season(ModData data, Characters characters, Containers conta
         // three of the season's vents are an old way out that now wants your backpack off, same spot: only one can stay
         map.Exits = map.Exits.Where(e => changes.Exits.All(own => own.Name != e.Name + "_vent")).Select(e => changes.Exits.FirstOrDefault(own => own.Name == e.Name) is { } season ? cloner.Clone(season) : e)
             .Concat(changes.Exits.Where(own => map.Exits.All(e => e.Name != own.Name)).Select(cloner.Clone)).ToList();
+        map.SpawnPointParams = map.SpawnPointParams.Where(s => !SpawnsInExits.Contains(s.Id)).ToList();
 
         var hostility = (map.BotLocationModifier.AdditionalHostilitySettings ?? []).ToList();
         foreach (var other in changes.Others)

@@ -157,6 +157,7 @@ internal sealed class LoginPatch : AbstractPatch
     {
         SeasonPatches.Characters.UnlockPeacekeeper(sessionId);
         SeasonPatches.Perks.SendMail(sessionId);
+        SeasonPatches.Perks.AddJuices(sessionId);
         SeasonPatches.Restarts.StartOver(sessionId);
     }
 }

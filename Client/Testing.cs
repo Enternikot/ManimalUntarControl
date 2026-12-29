@@ -28,6 +28,11 @@ internal sealed partial class UnRaid
         }
         PerkWatch(now);
         if (now < _sprintUntil && !_me.IsSprintEnabled) _me.EnableSprint(true);
+        if (_target != null)
+        {
+            if (now < _fireUntil && _target.Player && _target.Player.HealthController.IsAlive) Face(_target.Player.PlayerBones.Spine3.position);
+            else { _me.HandsController.TryCast<Player.FirearmController>()?.SetTriggerPressed(false); _target = null; Log("stopped firing"); }
+        }
         if (string.IsNullOrEmpty(CommandFile) || !File.Exists(CommandFile)) return;
         var lines = File.ReadAllLines(CommandFile);
         File.Delete(CommandFile);
@@ -35,6 +40,8 @@ internal sealed partial class UnRaid
     }
 
     private bool _stay;
+    private Tracked _target;
+    private float _fireUntil;
 
     private void Run(string[] a)
     {
@@ -262,6 +269,39 @@ internal sealed partial class UnRaid
                     b.Owner.Mover.MovementPause(float.Parse(a[2]), false);
                 }
                 break;
+            case "fire":
+                // really shoots: fire <bot> <seconds>
+                _target = Find(a[1]);
+                _fireUntil = Time.time + float.Parse(a[2]);
+                Face(_target.Player.PlayerBones.Spine3.position);
+                _me.HandsController.TryCast<Player.FirearmController>().SetTriggerPressed(true);
+                break;
+            case "drink":
+                foreach (var item in _me.Profile.Inventory.GetPlayerItems(EFT.InventoryLogic.EPlayerItems.Equipment).ToArray().Where(i => i.StringTemplateId.StartsWith(a[1])).Take(1))
+                {
+                    Log($"drinking {item.ShortName.Localized()} {typeof(EFT.HealthSystem.IHealthController).GetMethods().First(m => m.Name == "ApplyItem" && m.GetParameters()[1].ParameterType == typeof(EBodyPart)).Invoke(_me.HealthController, [item, EBodyPart.Common, null])}");
+                }
+                break;
+            case "open":
+                var part2 = Door(a[1]);
+                Log($"{part2.name} {part2.DoorState} operable {part2.Operatable} at {part2.transform.position}");
+                if (a.Length < 3) part2.Interact(new InteractionResult(part2.DoorState == EDoorState.Open ? EInteractionType.Close : EInteractionType.Open));
+                break;
+            case "look":
+                Face(new Vector3(float.Parse(a[1]), float.Parse(a[2]), float.Parse(a[3])));
+                break;
+            case "cars":
+                // what opens on the season's vehicles, and which decals lie on or near those parts
+                var decals = UnityEngine.Object.FindObjectsOfType<StaticDeferredDecal>();
+                foreach (var part in UnityEngine.Object.FindObjectsOfType<WorldInteractiveObject>())
+                {
+                    string path = PathTo(part.transform);
+                    if (!path.Contains("Untar", StringComparison.OrdinalIgnoreCase) && !path.Contains("_UN", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (a.Length > 1 && !path.Contains(a[1], StringComparison.OrdinalIgnoreCase)) continue;
+                    var near = decals.Where(d => Vector3.Distance(d.transform.position, part.transform.position) < 1.6f).ToArray();
+                    Log($"part {path} {part.GetIl2CppType().Name} {part.Id} {part.DoorState} operable {part.Operatable} at {part.transform.position} angles {part.OpenAngle}/{part.CloseAngle}; decals {near.Length}, moving with it {near.Count(d => d.transform.IsChildOf(part.transform))}: {string.Join(", ", near.Take(6).Select(d => PathTo(d.transform) + " " + d._material?.name))}");
+                }
+                break;
             case "perks":
                 PerkTest(a);
                 break;
@@ -277,6 +317,13 @@ internal sealed partial class UnRaid
                 Go(new Vector3(float.Parse(a[1]), float.Parse(a[2]), float.Parse(a[3])));
                 break;
         }
+    }
+
+    private static string PathTo(Transform at)
+    {
+        string path = at.name;
+        for (int i = 0; i < 5 && at.parent; i++) path = (at = at.parent).name + "/" + path;
+        return path;
     }
 
     // "Memory.GoalTarget" walks properties, a trailing ? lists what is there, X() calls without arguments

@@ -39,7 +39,7 @@ internal sealed partial class UnRaid
             case "episode": PerkTicker.Raid.Phantoms.Begin(Time.time); return;
             case "bleed": _me.ActiveHealthController.DoBleed(a.Length > 2, EBodyPart.LeftArm); return;
             case "effects":
-                Log("effects: " + string.Join(", ", _me.ActiveHealthController.GetAllEffects().ToArray().Select(e => IL2CPP.il2cpp_class_get_name_(IL2CPP.il2cpp_object_get_class(e.Pointer)) + "/" + e.BodyPart)));
+                Log("effects: " + string.Join(", ", _me.ActiveHealthController.GetAllEffects().ToArray().Select(e => IL2CPP.il2cpp_class_get_name_(IL2CPP.il2cpp_object_get_class(e.Pointer)) + "/" + e.BodyPart + " " + e.TimeLeft.ToString("0"))));
                 return;
             case "jam":
                 var gun = _me.HandsController.Item.Cast<Weapon>();

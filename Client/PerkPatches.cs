@@ -7,6 +7,7 @@ using EFT;
 using EFT.HealthSystem;
 using EFT.Interactive;
 using EFT.InventoryLogic;
+using EFT.SeasonalPerks;
 using EFT.UI;
 using EFT.UI.Insurance;
 using EFT.UI.Matchmaker;
@@ -303,5 +304,36 @@ internal sealed class WalletPatch : ModulePatch
         if (!EuroPatch.Euros) return;
         try { __result[ECurrencyType.RUB] = __result.ContainsKey(ECurrencyType.EUR) ? __result[ECurrencyType.EUR] : 0; }
         catch (Exception e) { Plugin.Logger.LogError($"Counting euros failed: {e}"); }
+    }
+}
+
+// a skill's tooltip names every modifier that changes skill gain, whatever skill it is for
+internal sealed class SkillTooltipPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(SkillTooltip), nameof(SkillTooltip.Show), [typeof(Skill)]);
+
+    [PatchPostfix]
+    private static void Postfix(SkillTooltip __instance, Skill skill)
+    {
+        try
+        {
+            var perks = skill?.SkillManager?.Perks;
+            if (perks == null) return;
+            string text = __instance._description.text;
+            foreach (var active in perks._runtimeState.ActiveEffects)
+            {
+                var effect = active.TryCast<SkillExperienceMultiplierPerkEffect>();
+                var skills = effect?.Template?.SkillIds;
+                // none named means all of them
+                if (skills == null || skills.Count == 0 || Il2CppSystem.Linq.Enumerable.Contains(skills.Cast<Il2CppSystem.Collections.Generic.IEnumerable<ESkillId>>(), skill.Id)) continue;
+                string name = "\u2022 " + effect.Parent.NameLocalizationKey.Localized();
+                int at = text.IndexOf(name, StringComparison.Ordinal);
+                if (at < 0) continue;
+                int from = text.LastIndexOf('\n', at) + 1, to = text.IndexOf('\n', at) + 1;
+                if (to > 0) text = text.Remove(from, to - from);
+            }
+            __instance._description.text = text;
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Skill tooltip failed: {e}"); }
     }
 }

@@ -14,19 +14,52 @@ using SPTarkov.Common.Models.Logging;
 
 namespace UntarControl.Server;
 
+// the backport puts its modifiers in place at Preload + 1000, anything changed before that is lost
+[Injectable(typePriority: OnLoadOrder.Preload + 2000)]
+public sealed class PerkCorrections(Perks perks) : IOnLoad
+{
+    public Task OnLoadAsync(CancellationToken cancellationToken)
+    {
+        perks.Correct();
+        return Task.CompletedTask;
+    }
+}
+
+// the backport's texts come at PostLoad, and the last one in wins
+[Injectable(typePriority: OnLoadOrder.PostLoad + 10)]
+public sealed class Texts(ModData data, LocaleTable locales) : IOnLoad
+{
+    public Task OnLoadAsync(CancellationToken cancellationToken)
+    {
+        foreach (string file in data.Files("locales"))
+        {
+            string language = Path.GetFileNameWithoutExtension(file);
+            if (!locales.Global.TryGetValue(language, out var table)) continue;
+            table.AddTransformer(texts =>
+            {
+                foreach (var (key, text) in data.Load<Dictionary<string, string>>("locales/" + language + ".json"))
+                    texts[key] = text;
+                // nothing here is player versus player
+                foreach (string key in new[] { "CharacterSelection/Title/Seasonal", "EGameMode/PvpSeason" })
+                    if (texts.TryGetValue(key, out string mode)) texts[key] = mode.Replace("PvP", "PvE").Replace("PVP", "PVE");
+                return texts;
+            });
+        }
+        return Task.CompletedTask;
+    }
+}
+
 // after the backport's own data, before the game controller checks the tables
 [Injectable(InjectionType.Singleton, typePriority: OnLoadOrder.Preload + 10)]
 public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, Characters characters, Perks perks, TraderPerks traderPerks, HideoutPerks hideoutPerks, Restarts restarts, Containers containers, BotTable bots, BotConfig botConfig, TemplateTable templates,
-    TradersTable traders, LocaleTable locales) : IOnLoad
+    TradersTable traders) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         AddSoldiers();
         foreach (var (id, quest) in data.Quests)
             templates.Quests.TryAdd(id, quest);
-        AddTexts();
         AddOffers();
-        perks.Correct();
         traderPerks.SetUp();
         int boxes = containers.Add();
 
@@ -61,24 +94,6 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
         foreach (var (role, gear) in added.Equipment) botConfig.Equipment.TryAdd(role, gear);
         foreach (var (role, limits) in added.SpawnLimits) botConfig.ItemSpawnLimits.TryAdd(role, limits);
         botConfig.BotRolesThatMustHaveUniqueName.UnionWith(added.UniqueNames);
-    }
-
-    private void AddTexts()
-    {
-        foreach (string file in data.Files("locales"))
-        {
-            string language = Path.GetFileNameWithoutExtension(file);
-            if (!locales.Global.TryGetValue(language, out var table)) continue;
-            table.AddTransformer(texts =>
-            {
-                foreach (var (key, text) in data.Load<Dictionary<string, string>>("locales/" + language + ".json"))
-                    texts[key] = text;
-                // nothing here is player versus player
-                foreach (string key in new[] { "CharacterSelection/Title/Seasonal", "EGameMode/PvpSeason" })
-                    if (texts.TryGetValue(key, out string mode)) texts[key] = mode.Replace("PvP", "PvE").Replace("PVP", "PVE");
-                return texts;
-            });
-        }
     }
 
     private void AddOffers()

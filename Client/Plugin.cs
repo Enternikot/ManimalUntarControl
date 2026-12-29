@@ -53,6 +53,7 @@ public sealed class Plugin : BasePlugin
 #endif
         Try("the season's closed flea market", () => new FleaPatch().Enable());
         Try("season logo", () => new SeasonLogoPatch().Enable());
+        Try("logo on the modifiers page", () => new ModifiersLogoPatch().Enable());
         Try("welcome pages", () => new WelcomePatch().Enable());
         Try("session", () => new SessionPatch().Enable());
         Try("season raids", () => new SeasonReadyPatch().Enable());
@@ -60,6 +61,7 @@ public sealed class Plugin : BasePlugin
         Try("UN containers", () => new UnContainersPatch().Enable());
         Try("exit list", () => new ExitListPatch().Enable());
         Try("skill exit text", () => new SkillExitPatch().Enable());
+        Try("skill tooltips", () => new SkillTooltipPatch().Enable());
         Try("raid rules", () =>
         {
             ClassInjector.RegisterTypeInIl2Cpp<UnTicker>();

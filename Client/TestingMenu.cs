@@ -37,6 +37,42 @@ public sealed class MenuTest(IntPtr pointer) : MonoBehaviour(pointer)
             new SeasonsIntroScreen.SeasonsIntroScreenController(data.Pages).ShowScreen(EScreenState.Queued);
             return;
         }
+        if (a[0] == "tip")
+        {
+            // the tooltip of a skill as the season character sees it
+            var tip = Resources.FindObjectsOfTypeAll<SkillTooltip>().First(t => t.gameObject.scene.IsValid());
+            foreach (var skill in SPTushonka.Reflection.Utils.ClientAppUtils.GetClientApp().GetClientBackEndSession().Profile.Skills.DisplayList)
+            {
+                if (what != "" && !what.Split(',').Contains(skill.Id.ToString())) continue;
+                tip.Show(skill);
+                string text = tip._description.text;
+                int bullet = text.IndexOf('\u2022');
+                Plugin.Logger.LogInfo($"[menu] {skill.Id}: {(bullet < 0 ? "no modifiers" : text[Math.Max(0, text.LastIndexOf("<color", bullet))..].Replace("\r", "").Replace('\n', '|'))}");
+            }
+            tip.Close();
+            return;
+        }
+        if (a[0] == "hover")
+        {
+            foreach (var over in FindObjectsOfType<MonoBehaviour>().Where(b => b && b.isActiveAndEnabled && b.TryCast<IPointerEnterHandler>() != null && PathOf(b.transform).Contains(what, StringComparison.OrdinalIgnoreCase)).Take(1))
+                Plugin.Logger.LogInfo($"[menu] over {PathOf(over.transform)} {ExecuteEvents.Execute(over.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler)}");
+            return;
+        }
+        if (a[0] == "pics")
+        {
+            foreach (var g in FindObjectsOfType<UnityEngine.UI.Graphic>().Where(g => g && g.isActiveAndEnabled && PathOf(g.transform).Contains(what, StringComparison.OrdinalIgnoreCase)))
+            {
+                string shows = g.TryCast<UnityEngine.UI.Image>()?.sprite?.name ?? g.TryCast<UnityEngine.UI.RawImage>()?.texture?.name;
+                if (shows != null) Plugin.Logger.LogInfo($"[menu] {PathOf(g.transform)} {g.GetIl2CppType().Name} '{shows}' {g.rectTransform.rect.size}");
+            }
+            return;
+        }
+        if (a[0] == "texts")
+        {
+            foreach (var t in FindObjectsOfType<TMP_Text>().Where(t => t && t.isActiveAndEnabled && PathOf(t.transform).Contains(what, StringComparison.OrdinalIgnoreCase)))
+                Plugin.Logger.LogInfo($"[menu] {PathOf(t.transform)} '{t.text?.Replace('\n', ' ')}' {ColorUtility.ToHtmlStringRGBA(t.color)}");
+            return;
+        }
         var found = FindObjectsOfType<MonoBehaviour>()
             .Where(b => b && b.isActiveAndEnabled && b.TryCast<IPointerClickHandler>() != null)
             .Select(b => (Behaviour: b, Path: PathOf(b.transform), Text: b.GetComponentInChildren<TMP_Text>()?.text?.Replace('\n', ' ') ?? ""))

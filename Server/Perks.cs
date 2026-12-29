@@ -29,14 +29,26 @@ namespace UntarControl.Server;
 public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Characters characters, HideoutController hideout, EventOutputHolder outputs,
     MailSendService mail, ItemHelper items, TemplateTable templates, RandomUtil random, TimeUtil time)
 {
+    private static readonly MongoId JuiceTime = new("69c406731d8aec4a2b0551bd");
     private Dictionary<MongoId, Dictionary<MongoId, int>> _mails;
 
     // live's juice perk covers all four juices, the backport's list lets one of them count
     internal void Correct()
     {
-        foreach (var perk in season.Perks.Personal.Where(p => p.Id == "69c406731d8aec4a2b0551bd"))
+        foreach (var perk in season.Perks.Personal.Where(p => p.Id == JuiceTime))
             foreach (var effect in perk.Effects) effect.RandomSlotCount = 4;
     }
+
+    // characters made before 0.1.1 got one juice
+    internal void AddJuices(MongoId id)
+    {
+        if (!characters.IsSeason(id) || saves.GetProfile(id).CharacterData?.PmcData?.SeasonalPerkEffectParameters?.Allergy is not { } known || !known.TryGetValue(JuiceTime, out var mine)) return;
+        foreach (var effect in season.Perks.Personal.Where(p => p.Id == JuiceTime).SelectMany(p => p.Effects))
+            mine.TargetItems = mine.TargetItems.Union(Fitting(effect)).ToList();
+    }
+
+    private List<MongoId> Fitting(SeasonalPerkEffect effect) =>
+        templates.Items.Values.Where(i => i.Type == "Item" && Fits(effect.ItemFilter, i.Id)).Select(i => i.Id).ToList();
 
     internal async Task<string> Finish(ValueTask<string> creation, ProfileCreateRequestData request, MongoId id)
     {
@@ -84,8 +96,7 @@ public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Ch
             case "allergy":
                 var known = (pmc.SeasonalPerkEffectParameters ??= new SeasonalPerkEffectParameters()).Allergy ??= [];
                 if (!known.TryGetValue(perk.Id, out var mine)) known[perk.Id] = mine = new AllergyPerkEffectParameters { TargetItems = [] };
-                var fits = templates.Items.Values.Where(i => i.Type == "Item" && Fits(effect.ItemFilter, i.Id)).Select(i => i.Id).ToList();
-                mine.TargetItems.AddRange(random.DrawRandomFromList(fits, effect.RandomSlotCount ?? 1, false));
+                mine.TargetItems.AddRange(random.DrawRandomFromList(Fitting(effect), effect.RandomSlotCount ?? 1, false));
                 break;
             case "empty_profile":
                 Strip(pmc);
