@@ -20,8 +20,11 @@ internal sealed class DeathCauseConverter : JsonConverter<DeathCause>
 {
     private static readonly Dictionary<string, int> Roles = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["untarPatrolman"] = 101, ["untarSecurity"] = 102, ["untarQRF"] = 103, ["untarSniper"] = 104
+        ["untarPatrolman"] = 89, ["untarSecurity"] = 90, ["untarSniper"] = 91, ["untarQRF"] = 92
     };
+
+    // saves from 0.1.0
+    private static readonly Dictionary<int, int> OldNumbers = new() { [101] = 89, [102] = 90, [103] = 92, [104] = 91 };
 
     private JsonSerializerOptions _inner;
 
@@ -30,6 +33,8 @@ internal sealed class DeathCauseConverter : JsonConverter<DeathCause>
         var node = JsonNode.Parse(ref reader);
         if (node?["Role"] is JsonValue role && role.TryGetValue(out string name) && Roles.TryGetValue(name, out int number))
             node["Role"] = number;
+        else if (node?["Role"] is JsonValue old && old.TryGetValue(out int was) && OldNumbers.TryGetValue(was, out int now))
+            node["Role"] = now;
         return node.Deserialize<DeathCause>(Inner(options));
     }
 

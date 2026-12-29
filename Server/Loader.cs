@@ -50,8 +50,10 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
 
     private void AddSoldiers()
     {
+        // newer backports have the soldiers with live's full name list
         foreach (string file in data.Files("bots"))
-            bots.Types[Path.GetFileNameWithoutExtension(file)] = data.Load<BotType>("bots/" + Path.GetFileName(file));
+            if (!bots.Types.ContainsKey(Path.GetFileNameWithoutExtension(file)))
+                bots.Types[Path.GetFileNameWithoutExtension(file)] = data.Load<BotType>("bots/" + Path.GetFileName(file));
 
         var added = data.Load<BotSettings>("bot-config.json");
         foreach (var (role, count) in added.PresetBatch) botConfig.PresetBatch.TryAdd(role, count);

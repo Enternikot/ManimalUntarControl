@@ -24,7 +24,8 @@ internal sealed class BrainPatch : ModulePatch
 
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(StandartBotBrain), nameof(StandartBotBrain.Activate));
 
-    [PatchPrefix]
+    // the backport hands the soldiers raider brains here, ours has to be first
+    [PatchPrefix, HarmonyPriority(Priority.First)]
     private static void Prefix(StandartBotBrain __instance, out WildSpawnType __state)
     {
         var settings = __instance._owner.Profile.Info.Settings;

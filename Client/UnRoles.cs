@@ -8,7 +8,8 @@ namespace UntarControl.Client;
 
 internal static class UnRoles
 {
-    internal const WildSpawnType Patrolman = (WildSpawnType)101, Security = (WildSpawnType)102, Qrf = (WildSpawnType)103, Sniper = (WildSpawnType)104;
+    // live's own numbers, the backport uses them too
+    internal const WildSpawnType Patrolman = (WildSpawnType)89, Security = (WildSpawnType)90, Sniper = (WildSpawnType)91, Qrf = (WildSpawnType)92;
 
     private static readonly Dictionary<WildSpawnType, string> Names = new()
     {
@@ -18,11 +19,15 @@ internal static class UnRoles
     internal static bool Contains(WildSpawnType role) => Names.ContainsKey(role);
     internal static bool IsUn(string name) => name != null && name.StartsWith("untar", System.StringComparison.OrdinalIgnoreCase);
 
+    // newer backports bring the soldiers themselves, and the game can't take the same name twice
     internal static void AddNames()
     {
+        var known = new HashSet<string>(Il2CppSystem.Enum.GetNames(Il2CppType.Of<WildSpawnType>()));
         var values = new Dictionary<string, object>();
-        foreach (var (role, name) in Names) values[name] = (int)role;
-        EnumInjector.InjectEnumValues<WildSpawnType>(values);
+        foreach (var (role, name) in Names)
+            if (!known.Contains(name)) values[name] = (int)role;
+        if (values.Count > 0) EnumInjector.InjectEnumValues<WildSpawnType>(values);
+        Plugin.Logger.LogInfo(values.Count > 0 ? "UN soldier types added." : "UN soldier types come from the season backport.");
     }
 
     // after every plugin has loaded: another mod may have made the game copy its role list before ours was in it

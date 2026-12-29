@@ -8,15 +8,7 @@ using SPTushonka.Reflection.Patching;
 
 namespace UntarControl.Client;
 
-// no dependencies, so this loads first and the game copies a role list that already has ours
-[BepInPlugin(BuildInfo.Guid + ".roles", BuildInfo.DisplayName + "-Roles", BuildInfo.Version)]
-public sealed class RolesPlugin : BasePlugin
-{
-    public override void Load() => UnRoles.AddNames();
-}
-
 [BepInPlugin(BuildInfo.Guid, BuildInfo.DisplayName, BuildInfo.Version)]
-[BepInDependency(BuildInfo.Guid + ".roles")]
 [BepInDependency("com.sptushonka.core")]
 [BepInDependency("com.sptushonka.seasonbackport.client")]
 public sealed class Plugin : BasePlugin
@@ -40,6 +32,7 @@ public sealed class Plugin : BasePlugin
         InvestigationMax = Config.Bind("Radio", "Longest investigation in seconds", 18f, new ConfigDescription("Players report about 15 seconds on live.", new AcceptableValueRange<float>(5f, 180f)));
         RadioVolume = Config.Bind("Radio", "Volume", 0.6f, new ConfigDescription("Loudness of the radio voice.", new AcceptableValueRange<float>(0f, 1f)));
 
+        Try("soldier names", UnRoles.AddNames);
         Try("soldier voices", () =>
         {
             for (int i = 1; i <= 3; i++)
@@ -56,6 +49,7 @@ public sealed class Plugin : BasePlugin
         Try("mode tag", () => new ModeTagPatch().Enable());
 #if TESTING
         Try("probe", () => new ProbePatch().Enable());
+        Try("menu test", () => { ClassInjector.RegisterTypeInIl2Cpp<MenuTest>(); AddComponent<MenuTest>(); });
 #endif
         Try("the season's closed flea market", () => new FleaPatch().Enable());
         Try("season logo", () => new SeasonLogoPatch().Enable());
