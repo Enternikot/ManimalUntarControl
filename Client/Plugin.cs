@@ -53,6 +53,7 @@ public sealed class Plugin : BasePlugin
 #endif
         Try("the season's closed flea market", () => new FleaPatch().Enable());
         Try("season logo", () => new SeasonLogoPatch().Enable());
+        Try("welcome pages", () => new WelcomePatch().Enable());
         Try("session", () => new SessionPatch().Enable());
         Try("season raids", () => new SeasonReadyPatch().Enable());
         Try("season exits", () => new SeasonExitsPatch().Enable());
