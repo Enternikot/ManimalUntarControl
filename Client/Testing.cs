@@ -30,7 +30,7 @@ internal sealed partial class UnRaid
         if (now < _sprintUntil && !_me.IsSprintEnabled) _me.EnableSprint(true);
         if (_target != null)
         {
-            if (now < _fireUntil && _target.Player && _target.Player.HealthController.IsAlive) Face(_target.Player.PlayerBones.Spine3.position);
+            if (now < _fireUntil && _target.Player && _target.Player.HealthController.IsAlive) Face(_atHead ? _target.Player.PlayerBones.Head.position : _target.Player.PlayerBones.Spine3.position);
             else { _me.HandsController.TryCast<Player.FirearmController>()?.SetTriggerPressed(false); _target = null; Log("stopped firing"); }
         }
         if (string.IsNullOrEmpty(CommandFile) || !File.Exists(CommandFile)) return;
@@ -42,6 +42,7 @@ internal sealed partial class UnRaid
     private bool _stay;
     private Tracked _target;
     private float _fireUntil;
+    private bool _atHead;
 
     private void Run(string[] a)
     {
@@ -273,6 +274,9 @@ internal sealed partial class UnRaid
                 // really shoots: fire <bot> <seconds>
                 _target = Find(a[1]);
                 _fireUntil = Time.time + float.Parse(a[2]);
+                // fire <bot> <seconds> head: he survives it, to see shots bounce off a helmet
+                _atHead = a.Length > 3;
+                if (_atHead) _target.Player.ActiveHealthController.SetDamageCoeff(0f);
                 Face(_target.Player.PlayerBones.Spine3.position);
                 _me.HandsController.TryCast<Player.FirearmController>().SetTriggerPressed(true);
                 break;
@@ -286,6 +290,18 @@ internal sealed partial class UnRaid
                 var part2 = Door(a[1]);
                 Log($"{part2.name} {part2.DoorState} operable {part2.Operatable} at {part2.transform.position}");
                 if (a.Length < 3) part2.Interact(new InteractionResult(part2.DoorState == EDoorState.Open ? EInteractionType.Close : EInteractionType.Open));
+                break;
+            case "unlock":
+                // through the action the player gets at the door
+                var shut = Door(a[1]);
+                Log($"{shut.name} {shut.DoorState} key {shut.KeyId}");
+                foreach (var offer in InteractionContextHelper.GetAvailableActions(_me.GetComponent<GamePlayerOwner>(), shut.Cast<IInteractive>()).Actions)
+                    if (offer.Name == "Unlock") offer.Action.Invoke();
+                break;
+            case "locked":
+                foreach (var d in LocationScene.GetAllObjects<WorldInteractiveObject>(false).ToArray())
+                    if (d && d.DoorState == EDoorState.Locked && _me.Profile.Inventory.GetPlayerItems(EFT.InventoryLogic.EPlayerItems.Equipment).ToArray().Any(i => i.StringTemplateId == d.KeyId))
+                        Log($"locked {d.Id} {d.name} key {d.KeyId} at {d.transform.position}");
                 break;
             case "look":
                 Face(new Vector3(float.Parse(a[1]), float.Parse(a[2]), float.Parse(a[3])));

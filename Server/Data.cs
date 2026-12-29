@@ -17,6 +17,7 @@ public sealed record Settings
 {
     [JsonPropertyName("hostilePmcSquadsPercent")] public double HostilePmcSquads { get; init; } = 50;
     [JsonPropertyName("scaleUnSpawnChance")] public double SpawnScale { get; init; } = 1;
+    [JsonPropertyName("deadlineWipes")] public bool DeadlineWipes { get; init; } = true;
 }
 
 public sealed record BotSettings

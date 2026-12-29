@@ -1,4 +1,5 @@
 {
   "hostilePmcSquadsPercent": 50,
-  "scaleUnSpawnChance": 1.0
+  "scaleUnSpawnChance": 1.0,
+  "deadlineWipes": true
 }

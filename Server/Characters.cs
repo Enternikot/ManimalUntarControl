@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
 using SPTarkov.DI.Annotations;
@@ -24,6 +25,8 @@ public sealed class Characters(SaveServer saves, HashUtil hash, GameController g
     private const string SeasonMode = "pvp-season";
     private const string OwnerKey = "untarControlSeasonOf";
     private const string PlayingKey = "untarControlPlayingSeason";
+    private const string WipedKey = "untarControlWiped";
+    private const string Saves = "user/profiles", Wiped = "user/untarcontrol/wiped";
     private const string SessionCookie = "PHPSESSID";
 
     // these are about the account, not about one of its characters
@@ -86,7 +89,30 @@ public sealed class Characters(SaveServer saves, HashUtil hash, GameController g
             .All(p => !string.Equals(p.Value.CharacterData?.PmcData?.Info?.LowerNickname, name, StringComparison.OrdinalIgnoreCase));
     }
 
-    private MongoId? SeasonSave(MongoId main)
+    // put aside rather than destroyed. moved back into the profiles folder it works again
+    internal void Wipe(MongoId main, MongoId season)
+    {
+        saves.SaveProfileAsync(season).GetAwaiter().GetResult();
+        Directory.CreateDirectory(Wiped);
+        File.Copy($"{Saves}/{season}.json", $"{Wiped}/{season}.json", true);
+        saves.RemoveProfile(season);
+        _seasonSaves.TryRemove(main, out _);
+        var notes = saves.GetProfile(main).ProfileInfo.ExtensionData;
+        notes.Remove(PlayingKey);
+        notes[WipedKey] = "true";
+        saves.SaveProfileAsync(main).GetAwaiter().GetResult();
+    }
+
+    // the game says it once
+    internal bool TakeWipeNotice(MongoId id)
+    {
+        MongoId main = Main(id);
+        if (Note(main, WipedKey) == null) return false;
+        saves.GetProfile(main).ProfileInfo.ExtensionData.Remove(WipedKey);
+        return true;
+    }
+
+    internal MongoId? SeasonSave(MongoId main)
     {
         if (_seasonSaves.TryGetValue(main, out var known) && saves.ProfileExists(known)) return known;
         foreach (var (id, _) in saves.GetProfiles())

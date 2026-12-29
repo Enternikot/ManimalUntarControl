@@ -18,7 +18,7 @@ namespace UntarControl.Client;
 internal static class Padlocks
 {
     private const string Multitool = "544fb5454bdc2df8738b456a";
-    private const float Time = 2f;
+    private const float Time = 2f, TorchTime = 10f;
 
     private static readonly Dictionary<string, TriggerBallistic> Locks = [];
     private static IntPtr _world;
@@ -42,15 +42,64 @@ internal static class Padlocks
         return Locks;
     }
 
-    internal static void Offer(GamePlayerOwner owner, WorldInteractiveObject thing, AvailableInteractionState offered)
+    internal static void Offer(GamePlayerOwner owner, WorldInteractiveObject thing, ref AvailableInteractionState offered)
     {
-        if (PerkTicker.Raid is not { } raid || !raid.Has(Perk.Lockpicker) || thing == null || offered?.Actions == null || thing.DoorState != EDoorState.Locked) return;
-        if (!Find(Comfort.Common.Singleton<GameWorld>.Instance).TryGetValue(thing.Id, out var padlock) || !padlock || padlock._isDone) return;
-        if (!HasTool(raid.Me)) return;
+        if (PerkTicker.Raid is not { } raid || !raid.Has(Perk.Lockpicker) || !thing || thing.DoorState != EDoorState.Locked) return;
+        var me = raid.Me;
+        float time = Time;
+        Action open;
+        if (thing.TryCast<Switch>() is { } spot)
+        {
+            var flame = Flame(spot);
+            if (!flame) return;
+            time = TorchTime;
+            open = () => Burn(me, spot, flame);
+        }
+        else
+        {
+            if (offered?.Actions == null || !Find(Comfort.Common.Singleton<GameWorld>.Instance).TryGetValue(thing.Id, out var padlock) || !padlock || padlock._isDone) return;
+            if (thing.TryCast<Door>() is { } door && !OnItsSide(me, door, padlock.transform)) return;
+            open = () => { if (padlock && !padlock._isDone) padlock.EmitTrigger(); };
+        }
+        if (!HasTool(me)) return;
 
-        offered.Actions.Add(new InteractionAction { Name = "Perks/OpenPadlock/Button", Action = new Action(() => Plugin.Try("Lockpicker", () => Start(owner, padlock))) });
+        // without the torch its spot offers nothing at all
+        offered ??= new AvailableInteractionState();
+        offered.Actions ??= new Il2CppSystem.Collections.Generic.List<InteractionAction>();
+        offered.Actions.Add(new InteractionAction { Name = "Perks/OpenPadlock/Button", Action = new Action(() => Plugin.Try("Lockpicker", () => Start(owner, time, open))) });
         offered.Error = null;
         offered.InitSelected();
+    }
+
+    // the second kind opens with the gas torch: the Labyrinth has two. Terminal and Icebreaker use the same flame, but not on padlocks
+    private static Transform Flame(Switch spot)
+    {
+        var set = spot.transform.parent;
+        if (!set || string.IsNullOrEmpty(spot.KeyId)) return null;
+        bool padlock = false;
+        for (int i = 0; i < set.childCount; i++) padlock |= set.GetChild(i).name.StartsWith("padlock", StringComparison.Ordinal);
+        return padlock ? set.Find("RezakVFX") : null;
+    }
+
+    // same as putting the torch on it, just without the flame
+    private static void Burn(Player me, Switch spot, Transform flame)
+    {
+        if (!spot || spot.DoorState != EDoorState.Locked) return;
+        for (int i = 0; i < flame.childCount; i++) flame.GetChild(i).gameObject.SetActive(false);
+        spot.InteractingPlayer = me.Cast<IPlayer>(); // the trigger goes out in his name
+        spot.Interact(new InteractionResult(EInteractionType.Unlock));
+    }
+
+    // no reaching through a door, same as live
+    private static bool OnItsSide(Player me, Door door, Transform padlock)
+    {
+        var box = door.GetComponent<BoxCollider>();
+        if (!box) return true;
+        var size = Vector3.Scale(box.size, door.transform.lossyScale);
+        int thin = Mathf.Abs(size.x) < Mathf.Abs(size.y) ? 0 : 1;
+        if (Mathf.Abs(size.z) < Mathf.Abs(size[thin])) thin = 2;
+        float side = door.transform.InverseTransformPoint(padlock.position)[thin] - box.center[thin];
+        return Mathf.Abs(side) < 0.01f || side * (door.transform.InverseTransformPoint(me.Position)[thin] - box.center[thin]) > 0f;
     }
 
     private static bool HasTool(Player me)
@@ -62,7 +111,7 @@ internal static class Padlocks
         return false;
     }
 
-    internal static void Start(GamePlayerOwner owner, TriggerBallistic padlock)
+    private static void Start(GamePlayerOwner owner, float time, Action open)
     {
         var me = owner.Player;
         if (me.CurrentStateName != EPlayerState.Idle)
@@ -70,11 +119,11 @@ internal static class Padlocks
             NotificationManager.DisplayWarningNotification("Perks/OpenPadlock/Move".Localized());
             return;
         }
-        owner.ShowObjectivesPanel("Perks/OpenPadlock/Timer", Time);
-        me.CurrentManagedState.Plant(true, true, Time, new Action<bool>(done => Plugin.Try("Lockpicker", () =>
+        owner.ShowObjectivesPanel("Perks/OpenPadlock/Timer", time);
+        me.CurrentManagedState.Plant(true, true, time, new Action<bool>(done => Plugin.Try("Lockpicker", () =>
         {
             owner.CloseObjectivesPanel();
-            if (done && padlock && !padlock._isDone) padlock.EmitTrigger();
+            if (done) open();
             owner.ClearInteractionState();
         })));
     }
@@ -85,9 +134,9 @@ internal sealed class PadlockPatch : ModulePatch
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(InteractionContextHelper), nameof(InteractionContextHelper.GetAvailableActions), [typeof(GamePlayerOwner), typeof(IInteractive)]);
 
     [PatchPostfix]
-    private static void Postfix(GamePlayerOwner owner, IInteractive interactive, AvailableInteractionState __result)
+    private static void Postfix(GamePlayerOwner owner, IInteractive interactive, ref AvailableInteractionState __result)
     {
-        try { Padlocks.Offer(owner, interactive?.TryCast<WorldInteractiveObject>(), __result); }
+        try { Padlocks.Offer(owner, interactive?.TryCast<WorldInteractiveObject>(), ref __result); }
         catch (Exception e) { Plugin.Logger.LogError($"Padlock check failed: {e}"); }
     }
 }

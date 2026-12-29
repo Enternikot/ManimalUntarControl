@@ -43,7 +43,11 @@ internal static class Perk
     internal const string LooseTongue = "6ace43460ccbdf9a30010857", Schizo = "6ace3ece69ee666558048e51", ShakyAim = "6ac032680362b792d409e34d",
         Coagulopathy = "6abe354ab9c8e746a10e3816", ThreeFingered = "6abff35e2fbf92ee0b0e5da0", TapRackRoll = "6ac02be7be64ac9f53035556",
         Heavyweight = "6abe333493a068fa5608a316", FriendsExtract = "6ac2ca8562fbcb5a1f060a7c", NoScavRuns = "6acf704f83a32465a9090a80",
-        Lockpicker = "6ad9c731ed908ed04708dddd", PeacekeeperInsurance = "6ae1c2eb0fc988b86c0100b0";
+        Lockpicker = "6ad9c731ed908ed04708dddd", PeacekeeperInsurance = "6ae1c2eb0fc988b86c0100b0", Deadline = "6b0703efba7b3c1bd50f023f",
+        Extrovert = "6accbd15b225cf16f80033c1", Introvert = "6accc062173abe0c9d02ee0a";
+
+    // the only two live switches off in the menu and the hideout
+    internal static bool OnlyInRaids(string id) => id is Extrovert or Introvert;
 
     internal static HashSet<string> Of(Profile profile)
     {
@@ -60,16 +64,17 @@ internal static class Perk
 internal sealed class RaidPerks : IDisposable
 {
     private const string Weapons = "5422acb9af1c889c16000029", Meds = "543be5664bdc2dd4348b4569", Food = "543be6674bdc2df1348b4569";
-    private const float TickTime = 0.1f, AimTime = 3f, AimEffect = 5f, JamMagazine = 0.15f;
+    private const float TickTime = 0.1f, AimTime = 3f, AimEffect = 5f, AimLead = 0.5f, JamMagazine = 0.15f;
 
     private readonly Player _me;
+    // nobody gets hurt in the hideout, there is none there
     private readonly ActiveHealthController _health;
     private readonly PerkTrigger[] _triggers;
     private readonly Phantoms _phantoms;
     private readonly Il2CppSystem.Action<IHealthEffect> _onEffect;
     private readonly List<EBodyPart> _bleeding = [];
     private HashSet<string> _active = [];
-    private float _nextTick, _nextCheck, _spawnedAt = Time.time + 4f, _aimedFor, _nextBush;
+    private float _nextTick, _nextCheck, _spawnedAt, _aimedFor, _nextBush;
     private Item _held;
     private Weapon.EFireMode _mode;
     private bool _jammed;
@@ -91,6 +96,7 @@ internal sealed class RaidPerks : IDisposable
         _health = me.ActiveHealthController;
         _triggers = PerkData.Get().Triggers;
         _phantoms = new Phantoms(me, PerkData.Get().Phantoms);
+        if (_health != null) _spawnedAt = Time.time + 4f;
         Refresh();
         _onEffect = new Action<IHealthEffect>(OnEffect);
         _health?.add_EffectStartedEvent(_onEffect);
@@ -106,7 +112,7 @@ internal sealed class RaidPerks : IDisposable
     {
         bool heavy = Has(Perk.Heavyweight);
         _active = Perk.Of(_me.Profile);
-        if (heavy != Has(Perk.Heavyweight)) _me.Physical.OnWeightLimitsUpdated();
+        if (_health != null && heavy != Has(Perk.Heavyweight)) _me.Physical.OnWeightLimitsUpdated();
     }
 
     internal void Tick()
@@ -116,15 +122,19 @@ internal sealed class RaidPerks : IDisposable
         float passed = Mathf.Min(now - _nextTick + TickTime, 1f);
         _nextTick = now + TickTime;
         if (now > _nextCheck) { _nextCheck = now + 2f; Refresh(); }
-        if (!_health.IsAlive) return;
+        if (_health is { IsAlive: false }) return;
 
         if (_spawnedAt > 0 && now > _spawnedAt) { _spawnedAt = 0; Happened("spawned"); }
         WatchHands();
         WatchMoves(now);
         WatchAim(passed);
         // off the game's own stack, it's still busy with the bleeding when it tells
-        foreach (var part in _bleeding) _health.DoBleed(true, part);
-        _bleeding.Clear();
+        if (_bleeding.Count > 0)
+        {
+            foreach (var part in _bleeding) _health.DoBleed(true, part);
+            _bleeding.Clear();
+            Tell(Perk.Coagulopathy);
+        }
         if (Has(Perk.Schizo)) _phantoms.Tick(now);
     }
 
@@ -180,10 +190,11 @@ internal sealed class RaidPerks : IDisposable
 
     private void WatchAim(float passed)
     {
-        bool aiming = Has(Perk.ShakyAim) && _me.HandsController?.TryCast<Player.FirearmController>()?.IsAiming == true;
+        bool aiming = _health != null && Has(Perk.ShakyAim) && _me.HandsController?.TryCast<Player.FirearmController>()?.IsAiming == true;
         _aimedFor = aiming ? _aimedFor + passed : 0f;
         if (_aimedFor < AimTime) return;
-        _aimedFor = 0f;
+        // live starts the next round just before this one runs out
+        _aimedFor = AimTime - AimEffect + AimLead;
         _health.ApplyPerkTremor(AimEffect);
         _health.ApplyPerkPain(AimEffect);
         _health.ApplyPerkTunnelVision(AimEffect);
@@ -206,6 +217,9 @@ internal sealed class RaidPerks : IDisposable
         bool taken = victim.Pointer == _me.Pointer;
         if (!mine && !taken) return;
         bool bounced = victim.LastDamageInfo?.DeflectedBy?.HasValue == true;
+#if TESTING
+        Plugin.Logger.LogInfo($"[test] hit {(taken ? "me" : "#" + victim.Id)} bounced {bounced} at {victim.LastBodyPart}");
+#endif
         if (bounced) Happened(taken ? "ricochet_taken" : "ricochet_dealt");
         else if (!taken) Happened("damage_dealt");
     }
@@ -225,8 +239,22 @@ internal sealed class RaidPerks : IDisposable
 #if TESTING
             Plugin.Logger.LogInfo($"[test] perk {trigger.Perk[^4..]} by {action} {effect}{item?.StringTemplateId}");
 #endif
-            if (trigger.Phrases != null) Speak(trigger.Phrases);
+            if (trigger.Phrases != null) Speak(_me, trigger.Phrases);
             else Tell(trigger.Perk);
+        }
+    }
+
+    // the gym and the repair screen aren't part of a raid
+    internal static void Outside(Profile profile, string action, Player me = null)
+    {
+        foreach (var trigger in PerkData.Get().Triggers)
+        {
+            if (!trigger.Actions.Contains(action) || !Perk.Has(profile, trigger.Perk) || Random.value >= Chance(trigger.Chance)) continue;
+#if TESTING
+            Plugin.Logger.LogInfo($"[test] perk {trigger.Perk[^4..]} outside by {action}");
+#endif
+            if (trigger.Phrases != null) { if (me) Speak(me, trigger.Phrases); }
+            else if (profile.Perks.TryGetPerkNameLocalizationKey(new MongoID(trigger.Perk), out string name)) InteractionContextHelper.ShowTriggeredPerkNotification(name);
         }
     }
 
@@ -247,14 +275,14 @@ internal sealed class RaidPerks : IDisposable
     }
 
     // out loud, so bots hear it as well. not every voice has every line, so go on to the next one
-    private void Speak(string[] phrases)
+    private static void Speak(Player me, string[] phrases)
     {
-        var speaker = _me.Speaker;
+        var speaker = me.Speaker;
         if (speaker == null || speaker.Speaking || speaker.IsBlocked) return;
         foreach (string name in phrases.OrderBy(_ => Random.value))
         {
             if (!Enum.TryParse(name, out EPhraseTrigger line) || speaker.PhrasesBanks?.ContainsKey(line) == false) continue;
-            _me.Say(line, true);
+            me.Say(line, true);
             if (!speaker.Speaking) continue;
 #if TESTING
             Plugin.Logger.LogInfo($"[test] I say {name}: {speaker.Clip?.Clip?.name}");
@@ -266,7 +294,21 @@ internal sealed class RaidPerks : IDisposable
 
 public sealed class PerkTicker(IntPtr pointer) : MonoBehaviour(pointer)
 {
+    private static RaidPerks _home;
+    private RaidPerks _mine;
+
     internal static RaidPerks Raid { get; private set; }
+    internal static RaidPerks Now => Raid ?? _home;
+
+    // live runs them in the hideout as well, as long as you walk around in it yourself
+    internal static void AtHome(HideoutPlayer me, bool walking)
+    {
+        if (me.GetComponent<PerkTicker>() is { } old && old) DestroyImmediate(old);
+        _home = null;
+        if (!walking || Perk.Of(me.Profile).Count == 0) return;
+        _home = new RaidPerks(me);
+        me.gameObject.AddComponent<PerkTicker>()._mine = _home;
+    }
 
     internal static void Attach(GameWorld world)
     {
@@ -277,7 +319,9 @@ public sealed class PerkTicker(IntPtr pointer) : MonoBehaviour(pointer)
         if (Perk.Of(me.Profile).Count == 0) return;
 #endif
         Raid = new RaidPerks(me);
-        world.gameObject.AddComponent<PerkTicker>();
+        // the skill bonuses come from the menu, without the two that only count in raids
+        Plugin.Try("this raid's skill bonuses", me.Profile.SyncPerkBonuses);
+        world.gameObject.AddComponent<PerkTicker>()._mine = Raid;
     }
 
     private static void Stop()
@@ -289,14 +333,20 @@ public sealed class PerkTicker(IntPtr pointer) : MonoBehaviour(pointer)
 
     private void Update()
     {
-        if (Raid == null) return;
-        try { Raid.Tick(); }
+        if (_mine == null || _mine != Now) return;
+        try { _mine.Tick(); }
         catch (Exception e)
         {
-            Plugin.Logger.LogError($"Season modifiers stopped for this raid: {e}");
-            Stop();
+            Plugin.Logger.LogError($"Season modifiers stopped for now: {e}");
+            OnDestroy();
         }
     }
 
-    private void OnDestroy() => Stop();
+    private void OnDestroy()
+    {
+        if (_mine == null) return;
+        if (_mine == Raid) Stop();
+        else if (_mine == _home) _home = null;
+        _mine = null;
+    }
 }

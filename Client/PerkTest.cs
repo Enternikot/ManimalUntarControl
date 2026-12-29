@@ -79,6 +79,34 @@ internal sealed partial class UnRaid
                 Face(spot);
                 Log($"at {target.name}, {target.DoorState}");
                 return;
+            case "offers":
+                // perks offers <id> [name]: what the game shows there, with a name it is taken
+                var thing = Door(a[2]);
+                var state = InteractionContextHelper.GetAvailableActions(_me.GetComponent<GamePlayerOwner>(), thing.Cast<IInteractive>());
+                Log($"{thing.name} {thing.DoorState} {Vector3.Distance(thing.transform.position, _me.Position):0.0}m offers {(state?.Actions == null ? "nothing" : string.Join(", ", state.Actions.ToArray().Select(o => o.Name)))}, me {_me.CurrentStateName}");
+                if (a.Length > 3) state.Actions.ToArray().First(o => o.Name.Contains(a[3])).Action.Invoke();
+                return;
+            case "torch":
+                foreach (var s in Resources.FindObjectsOfTypeAll<Switch>())
+                {
+                    if (!s || !s.gameObject.scene.IsValid() || string.IsNullOrEmpty(s.KeyId) || !s.transform.parent || !s.transform.parent.Find("RezakVFX")) continue;
+                    var set = s.transform.parent.parent;
+                    Log($"torch {s.Id} {s.DoorState} key {s.KeyId} at {s.transform.position} of {set?.name}, doors {string.Join(" ", set.GetComponentsInChildren<Door>(true).Select(d => $"{d.Id} {d.DoorState} operable {d.Operatable} angle {d.CurrentAngle:0}"))}");
+                    if (a.Length > 2 && s.Id == a[2]) { Go(Stand(s.transform.position)); Face(s.transform.position); }
+                }
+                return;
+            case "side":
+                // perks side <id>: stand on either side of the door and see what it offers
+                var leaf = Door(a[2]).Cast<Door>();
+                var hang = Padlocks.Find(_world)[a[2]].transform.position;
+                foreach (float to in new[] { -1f, 1f })
+                {
+                    var way = leaf.transform.right * to;
+                    Go(new Vector3(hang.x, leaf.transform.position.y + 0.05f, hang.z) + new Vector3(way.x, 0f, way.z).normalized * 0.8f);
+                    var got = InteractionContextHelper.GetAvailableActions(_me.GetComponent<GamePlayerOwner>(), leaf.Cast<IInteractive>());
+                    Log($"side {to}: lock at {leaf.transform.InverseTransformPoint(hang).x:0.000}, me at {leaf.transform.InverseTransformPoint(_me.Position).x:0.00}: {(got?.Actions == null ? "nothing" : string.Join(", ", got.Actions.ToArray().Select(o => o.Name)))}");
+                }
+                return;
             case "none": perks.ReplacePerks(Ids()); break;
             case "": break;
             default: perks.ReplacePerks(Ids(a[1].Split(','))); break;

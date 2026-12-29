@@ -3,9 +3,11 @@ using System.Reflection;
 using EFT;
 using EFT.UI;
 using HarmonyLib;
+using SPTushonka.Common.Http;
 using SPTushonka.Reflection.Il2Cpp;
 using SPTushonka.Reflection.Patching;
 using SPTushonka.Reflection.Utils;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -81,6 +83,93 @@ internal sealed class ModifiersLogoPatch : ModulePatch
     }
 }
 
+// live's wipe screens aren't in this client, only their texts are
+internal sealed class WipeNoticePatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(CharacterSelectionScreen), nameof(CharacterSelectionScreen.Show), [typeof(CharacterSelectionScreen.CharacterSelectionScreenController)]);
+
+    [PatchPostfix]
+    private static void Postfix(CharacterSelectionScreen.CharacterSelectionScreenController controller)
+    {
+        try
+        {
+            if (controller?.Data == null || !controller.Data.TryGetValue(EGameMode.PvpSeason, out var card) || card?.Status != ECharacterSelectionProfileStatus.Empty) return;
+            if (RequestHandler.GetJson("/untarcontrol/wiped") != "true") return;
+            Tell("Wiped");
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Wipe notice failed: {e}"); }
+    }
+
+    internal static void Tell(string end) =>
+        PreloaderUI.Instance.ShowMessageScreen($"ProfileWipe/Splash/{end}/Title".Localized(), $"ProfileWipe/Splash/{end}/Description".Localized(), new MessageButton("OK".Localized(), (Action)(() => { })));
+}
+
+// live's menu counts down to the wipe
+internal sealed class DeadlinePatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.FirstMethod(typeof(MenuScreen), m => m.Name == nameof(MenuScreen.Show) && m.GetParameters().Length == 5);
+
+    [PatchPostfix]
+    private static void Postfix(MenuScreen __instance, Profile profile)
+    {
+        try
+        {
+            var clock = __instance.GetComponentInChildren<WipeClock>(true);
+            string left = Perk.Has(profile, Perk.Deadline) ? RequestHandler.GetJson("/untarcontrol/deadline") : "0";
+            if (left == "escaped") WipeNoticePatch.Tell("Escaped");
+            if (!long.TryParse(left, out long seconds) || seconds <= 0)
+            {
+                if (clock) clock.gameObject.SetActive(false);
+                return;
+            }
+            if (!clock) clock = WipeClock.Add(__instance);
+            clock.End = DateTime.UtcNow.AddSeconds(seconds);
+            clock.gameObject.SetActive(true);
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Wipe countdown failed: {e}"); }
+    }
+}
+
+public sealed class WipeClock(IntPtr pointer) : MonoBehaviour(pointer)
+{
+    private TMP_Text _text;
+    private float _next;
+
+    internal DateTime End;
+
+    internal static WipeClock Add(MenuScreen menu)
+    {
+        var mode = menu._changeGameModeButton;
+        var text = new GameObject("UntarWipeClock").AddComponent<TextMeshProUGUI>();
+        text.font = mode.GetComponentInChildren<TMP_Text>(true).font;
+        text.fontSize = 18f;
+        text.alignment = TextAlignmentOptions.Bottom;
+        text.enableWordWrapping = false;
+        text.raycastTarget = false;
+        text.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        var rect = text.rectTransform;
+        rect.SetParent(mode.transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(0f, 8f);
+        rect.sizeDelta = new Vector2(400f, 26f);
+        var clock = text.gameObject.AddComponent<WipeClock>();
+        clock._text = text;
+        return clock;
+    }
+
+    private void OnEnable() => _next = 0f;
+
+    private void Update()
+    {
+        if (Time.unscaledTime < _next) return;
+        _next = Time.unscaledTime + 5f;
+        var left = End - DateTime.UtcNow;
+        if (left < TimeSpan.Zero) left = TimeSpan.Zero;
+        _text.text = $"{"ProfileWipe/Panel/Caption".Localized()} {string.Format("UI/TimeLeft/DHM{0}{1}{2}".Localized(), left.Days, left.Hours, left.Minutes)}";
+    }
+}
+
 // spt keeps the first session it sees. after a switch of characters that is still the previous one, so the battle pass
 // and spt's own skill fix would work on the wrong character
 internal sealed class SessionPatch : ModulePatch
@@ -109,6 +198,9 @@ internal sealed class SeasonReadyPatch : ModulePatch
         try
         {
             if (__instance._session?.TryCast<IClientSession>()?.GameModeDescriptor?.IsSeasonal != true) return;
+#if TESTING
+            MenuTest.PickMap(__instance);
+#endif
             __instance._raidSettings.RaidMode = ERaidMode.Local;
             // these get copied over the ones above on the way
             __instance._offlineRaidSettings.RaidMode = ERaidMode.Local;

@@ -96,5 +96,6 @@
  "6acc9c0bab6ccf4ead084fb9 description": "• Flea Market becomes available to all players after completing a new global task\n• Minimal restrictions on listing items can be achieved by completing additional goals in \"Reshaping the Market\" global quest",
  "69c406731d8aec4a2b0551bd description": "• Consuming juice grants the Painkiller effect for 240 seconds",
  "69c3d21749d7d7c520026425 description": "• Skills cannot be progressed normally and can only be gained through other modifiers",
- "69c3d43030f896ebef0ed357 description": "• Charisma skill cannot be increased\n• All trader items and services cost 50% more (+1 for barters)"
+ "69c3d43030f896ebef0ed357 description": "• Charisma skill cannot be increased\n• All trader items and services cost 50% more (+1 for barters)",
+ "ProfileWipe/Panel/Caption": "Time until wipe:"
 }

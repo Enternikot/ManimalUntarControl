@@ -5,6 +5,7 @@ using Comfort.Common;
 using CommonAssets.Scripts.Game;
 using EFT;
 using EFT.HealthSystem;
+using EFT.Hideout;
 using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.SeasonalPerks;
@@ -14,6 +15,7 @@ using EFT.UI.Matchmaker;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using SPTushonka.Reflection.Patching;
+using SPTushonka.Reflection.Utils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,14 +27,15 @@ internal static class PerkPatches
     internal static IEnumerable<ModulePatch> All() =>
     [
         new ShotPatch(), new RocketPatch(), new GrenadePatch(), new HurtPatch(), new LootPatch(), new MagazinePatch(), new CheckPatch(),
-        new ReloadPatch(), new CarryPatch(), new FriendPatch(), new NoScavPatch(), new InsurerPatch(), new EuroPatch(), new EuroRowPatch(), new WalletPatch(), new PadlockPatch()
+        new ReloadPatch(), new CarryPatch(), new FriendPatch(), new NoScavPatch(), new InsurerPatch(), new EuroPatch(), new EuroRowPatch(), new WalletPatch(), new PadlockPatch(),
+        new KeySavedPatch(), new GymPatch(), new EnhancedPatch(), new HomePatch(), new SkillGainPatch()
     ];
 
     internal static void Tell(string what, Player person, string action, Item item = null)
     {
         try
         {
-            if (PerkTicker.Raid is { } raid && person && person.Pointer == raid.Me.Pointer) raid.Happened(action, item);
+            if (PerkTicker.Now is { } now && person && person.Pointer == now.Me.Pointer) now.Happened(action, item);
         }
         catch (Exception e) { Plugin.Logger.LogError($"{what} check failed: {e}"); }
     }
@@ -304,6 +307,121 @@ internal sealed class WalletPatch : ModulePatch
         if (!EuroPatch.Euros) return;
         try { __result[ECurrencyType.RUB] = __result.ContainsKey(ECurrencyType.EUR) ? __result[ECurrencyType.EUR] : 0; }
         catch (Exception e) { Plugin.Logger.LogError($"Counting euros failed: {e}"); }
+    }
+}
+
+// only safecracker's own notice comes through here in a local raid, and it only shows when the key wasn't used up
+internal sealed class KeySavedPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(InteractionContextHelper), nameof(InteractionContextHelper.ShowTriggeredPerkNotification));
+
+    [PatchPostfix]
+    private static void Postfix()
+    {
+        try { PerkTicker.Raid?.Happened("key_usage_saved"); }
+        catch (Exception e) { Plugin.Logger.LogError($"Saved key check failed: {e}"); }
+    }
+}
+
+internal sealed class HomePatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(HideoutPlayerOwner), nameof(HideoutPlayerOwner.SetPointOfView));
+
+    [PatchPostfix]
+    private static void Postfix(HideoutPlayerOwner __instance, bool firstPerson)
+    {
+        try { if (__instance.HideoutPlayer is { } me && me) PerkTicker.AtHome(me, firstPerson); }
+        catch (Exception e) { Plugin.Logger.LogError($"Hideout modifiers failed: {e}"); }
+    }
+}
+
+internal sealed class GymPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(WorkoutBehaviour), nameof(WorkoutBehaviour.OnSingleQteFinished));
+
+    [PatchPostfix]
+    private static void Postfix(WorkoutBehaviour __instance, bool succeed)
+    {
+#if TESTING
+        Plugin.Logger.LogInfo($"[test] gym hit {succeed}");
+#endif
+        if (!succeed) return;
+        try
+        {
+            var me = __instance._playerOwner.HideoutPlayer;
+            RaidPerks.Outside(me.Profile, "gym_qte_succeeded", me);
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Gym check failed: {e}"); }
+    }
+}
+
+// the window asks for the enhancement when it opens and after every repair
+internal sealed class EnhancedPatch : ModulePatch
+{
+    private static string _item;
+    private static HashSet<string> _known = [];
+
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(RepairerParametersPanel), nameof(RepairerParametersPanel.UpdateBuffState));
+
+    [PatchPostfix]
+    private static void Postfix(RepairerParametersPanel __instance)
+    {
+        try
+        {
+            var item = __instance._item;
+            var now = new HashSet<string>();
+            foreach (var part in Il2CppSystem.Linq.Enumerable.ToArray(item.GetAllItems()))
+                if (part.GetItemComponent<BuffComponent>() is { IsActive: true } buff) now.Add($"{part.Id} {buff.BuffType} {buff.Value}");
+            bool gained = _item == item.Id && !now.IsSubsetOf(_known);
+            (_item, _known) = (item.Id, now);
+            if (gained) RaidPerks.Outside(ClientAppUtils.GetClientApp().GetClientBackEndSession().Profile, "repair_enhanced");
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Enhancement check failed: {e}"); }
+    }
+}
+
+// live adds the bonuses to skill gain up, this client multiplies them
+internal sealed class SkillGainPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(PerkManager), nameof(PerkManager.FillSeasonalBonuses));
+
+    [PatchPrefix]
+    private static void Prefix(PerkManager __instance)
+    {
+        try
+        {
+            var state = __instance._runtimeState;
+            var gains = new float[state.SkillExperienceMultipliers.Length];
+            Array.Fill(gains, 1f);
+            foreach (var active in state.ActiveEffects)
+            {
+                if (active.TryCast<SkillExperienceMultiplierPerkEffect>() is { } gain)
+                {
+                    if (PerkTicker.Raid != null || !Perk.OnlyInRaids(gain.Parent.Id.ToString())) Add(gains, gain.Template.SkillIds, gain.Template.Multiplier - 1f);
+                }
+                else if (active.TryCast<SkillNotGrowingPerkEffect>()?.Template is { } stop) Add(gains, stop.SkillIds, float.NegativeInfinity);
+            }
+            state.GlobalSkillExperienceMultiplier = 1f;
+            for (int i = 0; i < gains.Length; i++) state.SkillExperienceMultipliers[i] = Mathf.Max(gains[i], 0f);
+#if TESTING
+            string seen = "";
+            for (int i = 0; i < gains.Length; i++) if (gains[i] != 1f) seen += $" {(ESkillId)i}={Mathf.Max(gains[i], 0f):0.###}";
+            Plugin.Logger.LogInfo("[test] skill gain:" + seen);
+#endif
+        }
+        catch (Exception e) { Plugin.Logger.LogError($"Skill gain failed: {e}"); }
+    }
+
+    private static void Add(float[] gains, Il2CppSystem.Collections.Generic.IReadOnlyCollection<ESkillId> skills, float bonus)
+    {
+        // none named means all of them
+        if (skills == null || skills.Count == 0)
+        {
+            for (int i = 0; i < gains.Length; i++) gains[i] += bonus;
+            return;
+        }
+        foreach (var skill in Il2CppSystem.Linq.Enumerable.ToArray(skills.Cast<Il2CppSystem.Collections.Generic.IEnumerable<ESkillId>>()))
+            if ((int)skill < gains.Length) gains[(int)skill] += bonus;
     }
 }
 

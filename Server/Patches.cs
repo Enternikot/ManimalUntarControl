@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -15,6 +16,7 @@ using SPTarkov.Server.Core.Models.Eft.Game;
 using SPTarkov.Server.Core.Models.Eft.Location;
 using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Eft.Launcher;
+using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Services.InRaid;
 
@@ -104,8 +106,12 @@ internal sealed class CardPatch : AbstractPatch
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ProfileController), nameof(ProfileController.GetCharacterSelectionProfiles));
 
     [PatchPostfix]
-    private static void Postfix(ProfileController __instance, Dictionary<string, CharacterSelectionProfileData> __result, MongoId sessionId) =>
+    private static void Postfix(ProfileController __instance, Dictionary<string, CharacterSelectionProfileData> __result, MongoId sessionId)
+    {
+        // nobody is playing while the cards are up
+        if (!SeasonPatches.Characters.IsSeason(sessionId)) SeasonPatches.Perks.MeetDeadline(sessionId);
         SeasonPatches.Characters.FillCard(__result, sessionId, __instance);
+    }
 }
 
 [IgnoreAutoPatch]
@@ -170,4 +176,27 @@ internal sealed class RaidEndPatch : AbstractPatch
 
     [PatchPostfix]
     private static void Postfix(MongoId sessionId) => SeasonPatches.Restarts.StartOver(sessionId);
+}
+
+// it calls itself for skills that learn from another one: those points carry the bonus already, but a blocked skill gets none.
+// quest rewards come without the progress rate and stay what the quest promised
+[IgnoreAutoPatch]
+internal sealed class SkillGainPatch : AbstractPatch
+{
+    [ThreadStatic] private static int _depth;
+
+    protected override MethodBase GetTargetMethod() =>
+        AccessTools.Method(typeof(ProfileHelper), nameof(ProfileHelper.AddSkillPointsToPlayer), [typeof(PmcData), typeof(SkillTypes), typeof(double), typeof(bool), typeof(bool)]);
+
+    [PatchPrefix]
+    private static void Prefix(PmcData pmcProfile, SkillTypes skill, ref double pointsToAddToSkill, bool useSkillProgressRateMultiplier)
+    {
+        bool first = _depth++ == 0;
+        if (first && !useSkillProgressRateMultiplier) return;
+        double gain = SeasonPatches.Perks.SkillGain(pmcProfile, skill);
+        if (first || gain == 0) pointsToAddToSkill *= gain;
+    }
+
+    [PatchFinalizer]
+    private static void Finalizer() => _depth--;
 }

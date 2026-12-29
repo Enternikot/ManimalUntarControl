@@ -56,6 +56,12 @@ public sealed class Plugin : BasePlugin
         Try("logo on the modifiers page", () => new ModifiersLogoPatch().Enable());
         Try("welcome pages", () => new WelcomePatch().Enable());
         Try("session", () => new SessionPatch().Enable());
+        Try("wipe notice", () => new WipeNoticePatch().Enable());
+        Try("wipe countdown", () =>
+        {
+            ClassInjector.RegisterTypeInIl2Cpp<WipeClock>();
+            new DeadlinePatch().Enable();
+        });
         Try("season raids", () => new SeasonReadyPatch().Enable());
         Try("season exits", () => new SeasonExitsPatch().Enable());
         Try("UN containers", () => new UnContainersPatch().Enable());

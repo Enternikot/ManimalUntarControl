@@ -30,6 +30,7 @@ public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Ch
     MailSendService mail, ItemHelper items, TemplateTable templates, RandomUtil random, TimeUtil time)
 {
     private static readonly MongoId JuiceTime = new("69c406731d8aec4a2b0551bd");
+    private const string DeadlineKey = "untarControlDeadline", EscapedKey = "untarControlEscaped";
     private Dictionary<MongoId, Dictionary<MongoId, int>> _mails;
 
     // live's juice perk covers all four juices, the backport's list lets one of them count
@@ -101,6 +102,9 @@ public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Ch
             case "empty_profile":
                 Strip(pmc);
                 break;
+            case "timed_wipe":
+                StartClock(id);
+                break;
         }
     }
 
@@ -115,14 +119,69 @@ public sealed class Perks(ModData data, SeasonTable season, SaveServer saves, Ch
         if (skill != null) skill.Progress = before;
     }
 
-    // the container stays, there is no way to earn one later
+    // live leaves nothing but the dogtag and empty pockets, not even a container
     private static void Strip(PmcData pmc)
     {
         var inventory = pmc.Inventory;
-        var gone = inventory.Items.Where(i => i.ParentId == inventory.Stash.ToString() || i.ParentId == inventory.Equipment.ToString() && i.SlotId is not ("Pockets" or "Dogtag" or "SecuredContainer"))
+        string body = inventory.Equipment.ToString();
+        string pockets = inventory.Items.FirstOrDefault(i => i.ParentId == body && i.SlotId == "Pockets")?.Id.ToString();
+        var gone = inventory.Items.Where(i => i.ParentId != null && (i.ParentId == inventory.Stash.ToString() || i.ParentId == pockets || i.ParentId == body && i.SlotId is not ("Pockets" or "Dogtag")))
             .SelectMany(i => inventory.Items.GetItemWithChildren(i.Id)).Select(i => i.Id).ToHashSet();
         inventory.Items.RemoveAll(i => gone.Contains(i.Id));
+        inventory.FastPanel?.Clear();
     }
+
+    // what crafting, the gym, trading and repairs teach is added here and not in the game, and SPT doesn't know the modifiers
+    internal double SkillGain(PmcData pmc, SkillTypes skill)
+    {
+        if (pmc.SeasonalPerks is not { Count: > 0 } own) return 1;
+        double gain = 1;
+        foreach (var perk in season.Perks.Common.Concat(season.Perks.Personal).Where(p => own.Contains(p.Id)))
+        {
+            if (perk.ExtensionData.TryGetValue("worksInLobby", out object lobby) && lobby is JsonElement { ValueKind: JsonValueKind.False }) continue;
+            foreach (var effect in perk.Effects.Where(e => e.SkillIds?.Contains(skill.ToString()) == true))
+            {
+                if (effect.EffectId == "skill_not_growing") return 0;
+                if (effect.EffectId == "skill_experience_multiplicator") gain += (effect.Multiplicator ?? 1) - 1;
+            }
+        }
+        return Math.Max(gain, 0);
+    }
+
+    // deadline: out of time and the story isn't finished
+    internal void MeetDeadline(MongoId main)
+    {
+        if (data.Settings.DeadlineWipes && characters.SeasonSave(main) is { } id && TimeLeft(id, out _) <= 0) characters.Wipe(main, id);
+    }
+
+    // for the menu: the seconds left, "escaped" once when the story was finished in time, 0 for everyone else
+    internal string Countdown(MongoId id)
+    {
+        if (!data.Settings.DeadlineWipes || !characters.IsSeason(id)) return "0";
+        if (TimeLeft(id, out bool finished) is { } left) return Math.Max(left, 1).ToString();
+        return finished && saves.GetProfile(id).ProfileInfo.ExtensionData.TryAdd(EscapedKey, "true") ? "escaped" : "0";
+    }
+
+    private long? TimeLeft(MongoId id, out bool finished)
+    {
+        finished = false;
+        if (saves.GetProfile(id).CharacterData?.PmcData is not { SeasonalPerks: { Count: > 0 } own } pmc) return null;
+        var effect = season.Perks.Personal.Where(p => own.Contains(p.Id)).SelectMany(p => p.Effects).FirstOrDefault(e => e.EffectId == "timed_wipe");
+        if (effect == null) return null;
+        finished = More<JsonElement[]>(effect, "cancelConditions").Any(c => pmc.Quests?.Any(q =>
+            q.QId.ToString() == c.GetProperty("target").GetString() && c.GetProperty("status").EnumerateArray().Any(s => s.GetInt32() == (int)q.Status)) == true);
+        if (finished) return null;
+
+        // characters from 0.1.0 were promised they'd stay, their time starts now
+        if (!saves.GetProfile(id).ProfileInfo.ExtensionData.TryGetValue(DeadlineKey, out object since))
+        {
+            since = StartClock(id);
+            saves.SaveProfileAsync(id).GetAwaiter().GetResult();
+        }
+        return long.Parse(since.ToString()) + More<JsonElement[]>(effect, "wipeConditions")[0].GetProperty("value").GetInt64() - time.GetTimeStamp();
+    }
+
+    private object StartClock(MongoId id) => saves.GetProfile(id).ProfileInfo.ExtensionData[DeadlineKey] = time.GetTimeStamp().ToString();
 
     private bool Fits(SeasonalPerkItemFilter filter, MongoId item) =>
         filter.Include.Any(f => Fits(f, item)) && !filter.Exclude.Any(f => Fits(f, item));

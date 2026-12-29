@@ -26,6 +26,21 @@ public sealed class MenuTest(IntPtr pointer) : MonoBehaviour(pointer)
             catch (Exception e) { Plugin.Logger.LogError($"[menu] {line}: {e.Message}"); }
     }
 
+    private static string _map;
+
+    // maps the screen doesn't offer, like the labyrinth
+    internal static void PickMap(EFT.MatchmakerOperation op)
+    {
+        if (string.IsNullOrEmpty(_map)) return;
+        foreach (var way in op._session.Cast<EFT.IClientSession>().LocationSettings.locations)
+            if (string.Equals(way.Value.Id, _map, StringComparison.OrdinalIgnoreCase))
+            {
+                op._raidSettings.SelectedLocation = way.Value;
+                op._offlineRaidSettings.SelectedLocation = way.Value;
+                Plugin.Logger.LogInfo($"[menu] going to {way.Value.Id}");
+            }
+    }
+
     private static void Run(string[] a)
     {
         if (a.Length == 0) return;
@@ -56,6 +71,40 @@ public sealed class MenuTest(IntPtr pointer) : MonoBehaviour(pointer)
         {
             foreach (var over in FindObjectsOfType<MonoBehaviour>().Where(b => b && b.isActiveAndEnabled && b.TryCast<IPointerEnterHandler>() != null && PathOf(b.transform).Contains(what, StringComparison.OrdinalIgnoreCase)).Take(1))
                 Plugin.Logger.LogInfo($"[menu] over {PathOf(over.transform)} {ExecuteEvents.Execute(over.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler)}");
+            return;
+        }
+        if (a[0] == "map") { _map = what; return; }
+        if (a[0] == "home")
+        {
+            // home | home <action> | home episode
+            var now = PerkTicker.Now;
+            Plugin.Logger.LogInfo($"[menu] hideout modifiers {(now == null ? "off" : $"on for {now.Me.name}, raid {PerkTicker.Raid != null}")}");
+            if (what == "episode") now.Phantoms.Begin(Time.time);
+            else if (what != "") now.Happened(what);
+            return;
+        }
+        if (a[0] == "luck") { RaidPerks.Luck = float.Parse(what); return; }
+        if (a[0] == "repair")
+        {
+            // the window a right click on the item opens
+            var view = FindObjectsOfType<EFT.UI.DragAndDrop.ItemView>().First(v => v && v.isActiveAndEnabled && v.Item?.StringTemplateId.StartsWith(what) == true);
+            var ui = ItemUiContext.Instance;
+            ui.OpenRepairWindow(ui.Session.Cast<EFT.Repairing.IRepairController>().RepairController, view.ItemContext);
+            Plugin.Logger.LogInfo($"[menu] repairing {view.Item.StringTemplateId} at {view.Item.GetItemComponent<EFT.InventoryLogic.RepairableComponent>().Durability}");
+            return;
+        }
+        if (a[0] == "gym")
+        {
+            var gym = FindObjectsOfType<EFT.Hideout.HideoutArea>().First(h => h.Data?.Template?.Type == EFT.EAreaType.Gym);
+            var bench = gym.Data.Template.AreaBehaviour.Cast<EFT.Hideout.WorkoutBehaviour>();
+            if (what is "" or "start")
+                foreach (var way in EFT.InteractionContextHelper.GetAvailableHideoutActions(FindObjectsOfType<EFT.HideoutPlayerOwner>().First(), gym.Cast<EFT.IInteractive>()).Actions)
+                {
+                    Plugin.Logger.LogInfo($"[menu] gym offers '{way.Name}' disabled {way.Disabled}");
+                    if (what == "start" && way.Name.Contains("orkout")) way.Action.Invoke();
+                }
+            else bench.OnSingleQteFinished(what == "hit", bench._qteController._qteResult);
+            Plugin.Logger.LogInfo($"[menu] gym {what}");
             return;
         }
         if (a[0] == "pics")

@@ -74,7 +74,7 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
             new MapListPatch(), new RaidMapPatch(), new SquadChancePatch(), new CarPatch(), new QuestListPatch(),
             new RequestPatch(), new ModePatch(), new CardPatch(), new LauncherListPatch(), new NamePatch(),
             new ReservedNamePatch(), new CreationPatch(), new LoginPatch(), new RaidEndPatch(),
-            new ServicesPatch(), new BarterPatch(), new InsurancePricePatch(), new InsurancePayPatch(), new HideoutPatch()
+            new ServicesPatch(), new BarterPatch(), new InsurancePricePatch(), new InsurancePayPatch(), new HideoutPatch(), new SkillGainPatch()
         })
             patch.Enable();
         log.Success($"[{BuildInfo.DisplayName}] {ModData.Roles.Length} soldier types, {data.Maps.Count} maps, {data.Quests.Count} quests, {boxes} UN container spots");
