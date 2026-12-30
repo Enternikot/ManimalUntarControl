@@ -131,7 +131,7 @@ internal sealed class ExitPatch : ModulePatch
     [PatchPrefix]
     private static bool Prefix(ExfiltrationPoint __instance, Player player)
     {
-        try { return UnTicker.Raid?.MayLeave(__instance, player) ?? true; }
+        try { return UnTicker.Here?.MayLeave(__instance, player) ?? true; }
         catch (System.Exception e)
         {
             Plugin.Logger.LogError($"Exit check failed: {e}");
@@ -147,7 +147,7 @@ internal sealed class ExitListPatch : ModulePatch
     [PatchPostfix]
     private static void Postfix(ExitTimerPanel __instance)
     {
-        try { UnTicker.Raid?.MarkExit(__instance); }
+        try { UnTicker.Here?.Mark(__instance); }
         catch (System.Exception e) { Plugin.Logger.LogError($"Exit list line failed: {e}"); }
     }
 }
@@ -187,16 +187,16 @@ internal sealed class HitPatch : ModulePatch
 }
 
 // runs once the player has the container open in front of him
-internal sealed class UnLootPatch : ModulePatch
+internal sealed class UnLootPatch(System.Type player) : ModulePatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(Player), nameof(Player.TryInteractionCallback));
+    protected override MethodBase GetTargetMethod() => AccessTools.DeclaredMethod(player, nameof(Player.TryInteractionCallback));
 
     [PatchPostfix]
     private static void Postfix(Player __instance, LootableContainer container)
     {
         try
         {
-            if (container && __instance.IsYourPlayer && UnContainersPatch.IsOurs(container)) UnTicker.Raid?.OnLoot(container);
+            if (container && __instance.IsYourPlayer && UnContainersPatch.IsOurs(container)) UnTicker.Here?.OnLoot(container);
         }
         catch (System.Exception e) { Plugin.Logger.LogError($"UN container check failed: {e}"); }
     }

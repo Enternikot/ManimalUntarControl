@@ -45,11 +45,5 @@ public sealed class MapZones
         return JsonSerializer.Deserialize<Dictionary<string, MapZones>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
     }
 
-    // whoever spawns inside a zone never chose to walk in
-    internal void Forget(Vector3 at)
-    {
-        foreach (var list in new[] { Sealed, Mortar, Reaction }) list.RemoveAll(z => z.Contains(at, 1f, 1f));
-    }
-
     internal bool InCheckpoint(Vector3 at) => Checkpoints.Any(z => z.Contains(at));
 }

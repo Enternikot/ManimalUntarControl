@@ -39,6 +39,11 @@ internal static class OtherMods
                 case "SAIN":
                     Plugin.Try("SAIN", () => FindSain(assembly));
                     break;
+                case "Fika.Core":
+                    // its player and his gun have their own version of these two, and the game's never runs
+                    Plugin.Try("the risk of UN containers with Fika", () => new UnLootPatch(assembly.GetType("Fika.Core.Main.Players.FikaPlayer", true)).Enable());
+                    Plugin.Try("Three-Fingered with Fika", () => new ReloadPatch(assembly.GetType("Fika.Core.Main.ClientClasses.HandsControllers.FikaClientFirearmController", true)).Enable());
+                    break;
             }
         if (HasSain || HasOrbit) Plugin.Logger.LogInfo($"Working with{(HasSain ? " SAIN" : "")}{(HasOrbit ? " ORBIT" : "")}.");
     }

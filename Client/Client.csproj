@@ -10,6 +10,8 @@
     <DefineConstants>$(DefineConstants);TESTING</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the add-on for several players hangs its own PlayerEnd on UnTicker.Raid.Add -->
+    <InternalsVisibleTo Include="Manimal-UntarControl.Fika" />
     <EmbeddedResource Include="zones.json" LogicalName="zones.json" />
     <EmbeddedResource Include="containers.json" LogicalName="containers.json" />
     <EmbeddedResource Include="perks.json" LogicalName="perks.json" />

@@ -11,7 +11,7 @@ using UnityEngine;
 namespace UntarControl.Client;
 
 // perks none | perks id,id | perks fall 8 | perks skill | perks watch 20
-internal sealed partial class UnRaid
+internal sealed partial class UnPlayer
 {
     private float _perkUntil, _perkNext;
     private Vector3 _perkAt;
@@ -77,7 +77,7 @@ internal sealed partial class UnRaid
             case "locks":
                 foreach (var t in Resources.FindObjectsOfTypeAll<EFT.GameTriggers.TriggerBallistic>())
                     if (t && t.gameObject.scene.IsValid()) Log($"lock {t.name}/{t.transform.parent?.name} {t.GetIl2CppType().Name} id {t._triggerId} once {t._once} done {t._isDone} knife {t._canBreakByKnife} least {t._damageThreshold} at {t.transform.position}");
-                foreach (var p in Padlocks.Find(_world))
+                foreach (var p in Padlocks.Find(_raid.World))
                 {
                     var o = Door(p.Key);
                     Log(!o ? $"padlocked {p.Key} nothing" : $"padlocked {p.Key} {o.GetIl2CppType().Name} {o.DoorState} key {o.KeyId} by {p.Value.name} of {p.Value.transform.parent?.name} at {p.Value.transform.position}");
@@ -94,7 +94,7 @@ internal sealed partial class UnRaid
                 return;
             case "golock":
                 var target = Door(a[2]);
-                var spot = Padlocks.Find(_world)[a[2]].transform.position;
+                var spot = Padlocks.Find(_raid.World)[a[2]].transform.position;
                 Go(Stand(spot));
                 Face(spot);
                 Log($"at {target.name}, {target.DoorState}");
@@ -118,7 +118,7 @@ internal sealed partial class UnRaid
             case "side":
                 // perks side <id>: stand on either side of the door and see what it offers
                 var leaf = Door(a[2]).Cast<Door>();
-                var hang = Padlocks.Find(_world)[a[2]].transform.position;
+                var hang = Padlocks.Find(_raid.World)[a[2]].transform.position;
                 foreach (float to in new[] { -1f, 1f })
                 {
                     var way = leaf.transform.right * to;

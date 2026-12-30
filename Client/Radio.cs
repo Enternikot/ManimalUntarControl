@@ -3,21 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using EFT;
-using EFT.Communications;
 using EFT.InventoryLogic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace UntarControl.Client;
-
-// line numbers from the UN voice banks. this build's phrase list ends before most of them
-internal enum UnLine
-{
-    GoForward = 33, Warning = 111,
-    CheckStart = 120, CheckMore = 121, CheckConfirmed = 122, CheckRejected = 123, CheckCleared = 124,
-    CheckpointApproach = 125, CeaseFire = 127, StopAiming = 129, LeaveArea = 130, NoRunning = 131, SlowDown = 132, CheckpointBreach = 133,
-    NonCompliance = 134, Unauthorized = 135, BackOff = 136, Compliance = 137, PatrolMove = 138, SupportAlly = 140, AreaSecure = 141
-}
 
 internal sealed class Radio(Player player)
 {
@@ -36,16 +26,18 @@ internal sealed class Radio(Player player)
     private TagBank[] _lines;
     private AudioClip _loading;
     private int _rank;
-    private float _freeAt, _nextOrder, _nextCrackle, _voiceEnd;
+    private float _freeAt, _nextCrackle, _voiceEnd;
     private int _lastCrackle = -1;
 
 #if TESTING
     internal static bool Missing;
+    internal static readonly HashSet<int> Given = [];
 #endif
 
-    internal bool IsEquipped()
+    internal static bool IsEquipped(Player player)
     {
 #if TESTING
+        if (Given.Contains(player.Id)) return true;
         if (Missing) return false;
 #endif
         var pockets = player.Equipment.GetSlot(EquipmentSlot.Pockets).ContainedItem?.TryCast<CompoundItem>();
@@ -55,21 +47,7 @@ internal sealed class Radio(Player player)
         return false;
     }
 
-    internal static void Show(string text, bool bad = false)
-    {
-        if (bad) NotificationManager.DisplayWarningNotification(text, ENotificationDurationType.Long);
-        else NotificationManager.DisplayMessageNotification(text, ENotificationDurationType.Long);
-    }
-
-    // a soldier talks to the player: his own voice from where he stands, and over the radio for anyone who carries one
-    internal void Order(Player soldier, UnLine line)
-    {
-        // the last word always gets out
-        if (Time.time < _nextOrder && line is not (UnLine.NonCompliance or UnLine.CheckpointBreach)) return;
-        if (Say(soldier, line) is not { } clip) return;
-        _nextOrder = Time.time + 2f;
-        if (IsEquipped()) Send(clip, OrderRank);
-    }
+    internal void Relay(AudioClip clip) => Send(clip, OrderRank);
 
     internal void Report(UnLine line)
     {
@@ -80,7 +58,7 @@ internal sealed class Radio(Player player)
     // sealed ground and UN property have recordings of their own
     internal void ReportHostile()
     {
-        if (IsEquipped()) Send(Sound("untar_1_restrictedAreaHostile_0" + Random.Range(1, 4) + "_n"), HostileRank);
+        if (IsEquipped(player)) Send(Sound("untar_1_restrictedAreaHostile_0" + Random.Range(1, 4) + "_n"), HostileRank);
     }
 
     internal void Tick(float now)
@@ -99,20 +77,6 @@ internal sealed class Radio(Player player)
         _crackle.Play();
         _crackle.SetScheduledEndTime(AudioSettings.dspTime + _voiceEnd - now + Overlap);
         _nextCrackle = now + _crackle.clip.length + Random.Range(1f, 3f);
-    }
-
-    // only from where he stands
-    internal AudioClip Say(Player soldier, UnLine line)
-    {
-        if (!soldier || !soldier.HealthController.IsAlive) return null;
-        var speaker = soldier.Speaker;
-        if (speaker?.PhrasesBanks == null || !speaker.PhrasesBanks.ContainsKey((EPhraseTrigger)(int)line)) return null;
-        speaker.PlayDirectRandom((EPhraseTrigger)(int)line);
-        var clip = speaker.Clip?.Clip;
-#if TESTING
-        Plugin.Logger.LogInfo($"[test] #{soldier.Id} says {line}: {(clip ? clip.name : "nothing")}, speaking {speaker.Speaking}, {Vector3.Distance(soldier.Position, player.Position):0} m away");
-#endif
-        return clip;
     }
 
     // the voice files are only loaded once a soldier has spawned, so borrow his
@@ -156,13 +120,12 @@ internal sealed class Radio(Player player)
             _sources[i].volume = Mathf.Min(gain / count, 1f);
             _sources[i].PlayScheduled(start);
         }
-        if (_sounds == null) LoadSounds();
         if (!_noise)
         {
             (_click, _clickEnd, _noise, _crackle) = (CreateSource(false), CreateSource(false), CreateSource(false), CreateSource(false));
-            (_click.clip, _clickEnd.clip, _noise.clip) = (Sound("radio_click_start"), Sound("radio_click_end"), Sound("radio_noise_loop"));
             _noise.loop = true;
         }
+        (_click.clip, _clickEnd.clip, _noise.clip) = (Sound("radio_click_start"), Sound("radio_click_end"), Sound("radio_noise_loop"));
         float usual = Gain(UsualLevel);
         _click.volume = _clickEnd.volume = Mathf.Min(ClickVolume * usual, 1f);
         _noise.volume = Mathf.Min(NoiseVolume * Plugin.RadioStatic.Value * usual, 1f);
@@ -213,7 +176,8 @@ internal sealed class Radio(Player player)
 
     private static AudioClip Sound(string name)
     {
-        if (_sounds == null) LoadSounds();
+        // after a raid the clips are still there but empty, whatever the hide flags say
+        if (_sounds == null || _sounds.TryGetValue(name, out var clip) && (!clip || clip.length == 0f)) LoadSounds();
         return _sounds.GetValueOrDefault(name);
     }
 
@@ -221,6 +185,9 @@ internal sealed class Radio(Player player)
     private static void LoadSounds()
     {
         const int header = 44;
+        if (_sounds != null)
+            foreach (var old in _sounds.Values)
+                if (old) UnityEngine.Object.Destroy(old);
         _sounds = [];
         var assembly = typeof(Radio).Assembly;
         foreach (string file in assembly.GetManifestResourceNames())
@@ -232,7 +199,6 @@ internal sealed class Radio(Player player)
             var samples = new float[(bytes.Length - header) / 2];
             for (int i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(bytes, header + 2 * i) / 32768f;
             string name = Path.GetFileNameWithoutExtension(file);
-            // kept for the next raid
             var clip = AudioClip.Create(name, samples.Length, 1, BitConverter.ToInt32(bytes, 24), false);
             clip.name = name;
             clip.hideFlags = HideFlags.DontUnloadUnusedAsset;

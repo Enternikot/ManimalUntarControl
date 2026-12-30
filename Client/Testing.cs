@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Comfort.Common;
 using EFT;
 using EFT.Interactive;
 using UnityEngine;
@@ -10,7 +11,7 @@ using UnityEngine.AI;
 namespace UntarControl.Client;
 
 // only in builds made with -p:Testing=true. takes commands from the file named in UNTAR_TEST
-internal sealed partial class UnRaid
+internal sealed partial class UnPlayer
 {
     private static readonly string CommandFile = Environment.GetEnvironmentVariable("UNTAR_TEST");
     private Standing _shown = (Standing)(-1);
@@ -41,7 +42,6 @@ internal sealed partial class UnRaid
             catch (Exception e) { Log($"{line}: {e.Message}"); }
     }
 
-    private bool _stay;
     private Tracked _target;
     private float _fireUntil;
     private bool _atHead;
@@ -53,7 +53,7 @@ internal sealed partial class UnRaid
         switch (a[0])
         {
             case "list":
-                foreach (var b in _bots.Values.OrderBy(b => b.Role).ThenBy(Distance).ToArray())
+                foreach (var b in _raid.Bots.Values.OrderBy(b => b.Role).ThenBy(Distance).ToArray())
                     if (a.Length < 2 || NameOf(b.Role).Contains(a[1], StringComparison.OrdinalIgnoreCase)) try { Log(Describe(b)); } catch { Log($"{NameOf(b.Role)} #{b.Player.Id} not ready"); }
                 break;
             case "sprint":
@@ -64,20 +64,20 @@ internal sealed partial class UnRaid
                 break;
             case "reset":
                 _standing = Standing.Neutral;
+                _unjustified = false;
                 _warnings.Forget();
-                SetSquads(false);
-                OpenExits();
+                Forgive();
                 break;
             case "god":
                 _me.ActiveHealthController.SetDamageCoeff(a.Length > 1 ? float.Parse(a[1]) : 0f);
                 break;
             case "get":
-                foreach (var b in a[1] == "me" ? [null] : _bots.Values.Where(b => NameOf(b.Role).Contains(a[1], StringComparison.OrdinalIgnoreCase) || "#" + b.Player.Id == a[1]).ToArray())
+                foreach (var b in a[1] == "me" ? [null] : _raid.Bots.Values.Where(b => NameOf(b.Role).Contains(a[1], StringComparison.OrdinalIgnoreCase) || "#" + b.Player.Id == a[1]).ToArray())
                     foreach (string path in a.Skip(2))
                         Log($"{(b == null ? "me" : $"{NameOf(b.Role)} #{b.Player.Id}")} {path} = {Read(b == null ? _me : b.Owner, path)}");
                 break;
             case "odds":
-                foreach (var b in _bots.Values)
+                foreach (var b in _raid.Bots.Values)
                 {
                     if (b.Role is not (WildSpawnType.pmcUSEC or WildSpawnType.pmcBEAR) || b.Group == null) continue;
                     var h = b.Group.BotGroupHostility.InnerHostilityData;
@@ -85,7 +85,7 @@ internal sealed partial class UnRaid
                 }
                 break;
             case "duties":
-                foreach (string text in _duties.Describe()) Log(text);
+                foreach (string text in _raid.Duties.Describe()) Log(text);
                 break;
             case "kill":
                 // as if the player had shot him
@@ -97,7 +97,7 @@ internal sealed partial class UnRaid
                 Log($"killed {Describe(victim)} by {victim.Player.LastAggressor?.Profile?.Nickname}");
                 break;
             case "state":
-                Log($"me {_me.Position} standing {_standing} busy {_checkpoint.Busy} cleared {_checkpoint.Cleared} inpost {_zones.InCheckpoint(_me.Position)} calls [{string.Join(",", _qrfCalls)}] faults [{string.Join(",", _faults)}] exits {_exits.Describe()}");
+                Log($"me #{_me.Id} {_me.Position} radio {HasRadio} standing {_standing} busy {_checkpoint.Busy} cleared {_checkpoint.Cleared} inpost {_zones.InCheckpoint(_me.Position)} {_raid.Describe()} own faults [{_parts}] end {(End is LocalEnd own ? own.Exits.Describe() : End.ToString())}");
                 break;
             case "near":
                 var bot = Find(a[1]);
@@ -112,10 +112,10 @@ internal sealed partial class UnRaid
                 _watched = bot;
                 break;
             case "radio":
-                _radio.Report(Enum.Parse<UnLine>(a[1]));
+                End.Report(Enum.Parse<UnLine>(a[1]));
                 break;
             case "order":
-                _radio.Order(Find(a[1])?.Player, Enum.Parse<UnLine>(a[2]));
+                Order(Find(a[1])?.Player, Enum.Parse<UnLine>(a[2]));
                 break;
             case "loud":
                 Plugin.RadioLoudness.Value = float.Parse(a[1]);
@@ -140,7 +140,7 @@ internal sealed partial class UnRaid
                 Go(new Vector3(z.Center[0], z.Center[1], z.Center[2]) + (a.Length > 2 ? new Vector3(z.Right[0], 0f, z.Right[2]) * (z.Half[0] + float.Parse(a[2])) : Vector3.zero));
                 break;
             case "exits":
-                foreach (var e in _exits.All)
+                foreach (var e in ((LocalEnd)End).Exits.All)
                     Log($"exit {e.Settings.Name} {e.Status} at {e.transform.position} post {_zones.Checkpoints.Find(c => c.Contains(e.transform.position, 5f, 5f))?.Id ?? "-"} needs clearance {NeedsClearance(e)} open to me {e.InfiltrationMatch(_me)} held {(bool)_heldAt} for {_heldFor:0}s");
                 break;
             case "killby":
@@ -162,7 +162,7 @@ internal sealed partial class UnRaid
                 BrainPatch.Chaser = a[1] == "bd";
                 break;
             case "gear":
-                foreach (var p in _bots.Values.Where(b => UnRoles.Contains(b.Role)).OrderBy(Distance))
+                foreach (var p in _raid.Bots.Values.Where(b => UnRoles.Contains(b.Role)).OrderBy(Distance))
                 {
                     var worn = p.Player.Profile.Inventory.Equipment;
                     string Of(EFT.InventoryLogic.EquipmentSlot s) => worn.GetSlot(s).ContainedItem?.Template?._name?.Replace("item_equipment_", "") ?? "-";
@@ -170,8 +170,8 @@ internal sealed partial class UnRaid
                 }
                 break;
             case "outlaws":
-                foreach (var p in _bots.Values.Where(b => b.Role is WildSpawnType.pmcUSEC or WildSpawnType.pmcBEAR or WildSpawnType.marksman or WildSpawnType.assault))
-                    Log($"{p.Role} #{p.Player.Id} {Distance(p):0}m after me {p.Hostile}, enemy of {_bots.Values.Count(b => UnRoles.Contains(b.Role) && b.Group?.IsEnemy(p.Player.Cast<IPlayer>()) == true)} of {_bots.Values.Count(b => UnRoles.Contains(b.Role))} soldiers");
+                foreach (var p in _raid.Bots.Values.Where(b => b.Role is WildSpawnType.pmcUSEC or WildSpawnType.pmcBEAR or WildSpawnType.marksman or WildSpawnType.assault))
+                    Log($"{p.Role} #{p.Player.Id} {Distance(p):0}m after me {_hostile.Contains(p.Player.Pointer)}, enemy of {_raid.Bots.Values.Count(b => UnRoles.Contains(b.Role) && b.Group?.IsEnemy(p.Player.Cast<IPlayer>()) == true)} of {_raid.Bots.Values.Count(b => UnRoles.Contains(b.Role))} soldiers");
                 break;
             case "airshot":
                 _signal = (Find(a[1]).Owner, Time.time + 3.5f, true);
@@ -179,7 +179,7 @@ internal sealed partial class UnRaid
                 break;
             case "shell":
                 // shell <seconds>: as if the player had just set off the mortar area
-                _shells.Add((Time.time + float.Parse(a[1]), MapZones.Load(_world.LocationId).Mortar[0], _me.Position));
+                _raid.ShellAt(_me, MapZones.Load(_raid.World.LocationId).Mortar[0], Time.time + float.Parse(a[1]));
                 break;
             case "noradio":
                 Radio.Missing = a[1] == "on";
@@ -189,42 +189,43 @@ internal sealed partial class UnRaid
                 break;
             case "quiet":
                 // as if the last fight was 200 seconds ago
-                _duties.Quiet();
+                _raid.Duties.Quiet();
                 break;
             case "team":
-                CallQrf(_qrfCalls.Min, a.Length > 1 ? Find(a[1])?.Player : _me, _me.Position);
+                _raid.CallTeam(_raid.NextCall, a.Length > 1 ? Find(a[1])?.Player : _me, _me.Position);
                 break;
             case "help":
-                _duties.CallHelp(_me.Position, null, null, Time.time);
+                _raid.Duties.CallHelp(_me.Position, null, null, Time.time);
                 break;
             case "hostile":
-                _radio.ReportHostile();
+                End.ReportHostile();
                 break;
             case "roll":
                 // the container rule n times over, without the consequences
                 int bad = 0, n2 = int.Parse(a[1]);
                 var box2 = Boxes()[0];
+                var ids = Perk.Of(_me.Profile);
+                float luck = ids.Contains(Perk.Lucky) ? 0.5f : ids.Contains(Perk.Unlucky) ? 2f : 1f;
                 for (int k = 0; k < n2; k++)
                 {
                     _opened.Clear();
                     _standing = Standing.Neutral;
-                    OnLoot(box2);
+                    OnLoot(box2.Id, luck);
                     if (_standing == Standing.Enemy) bad++;
                 }
                 _standing = Standing.Neutral;
-                SetSquads(false);
-                OpenExits();
+                Forgive();
                 Log($"rolled {bad} of {n2}");
                 break;
             case "stay":
                 // for pictures: no exit takes me out
-                _stay = a[1] == "on";
+                LocalEnd.Stay = a[1] == "on";
                 break;
             case "unclear":
                 _checkpoint.Forget();
                 break;
             case "allexits":
-                foreach (var e in _world.ExfiltrationController.ExfiltrationPoints)
+                foreach (var e in _raid.World.ExfiltrationController.ExfiltrationPoints)
                     if (e && e.Settings != null)
                         Log($"exit {e.Settings.Name} {e.Status} open to me {e.InfiltrationMatch(_me)} chance {e.Settings.Chance} time {e.Settings.ExfiltrationTime} at {e.transform.position} asks [{string.Join(" | ", (string[])e.GetTips(_me.ProfileId) ?? [])}]");
                 break;
@@ -232,7 +233,7 @@ internal sealed partial class UnRaid
                 // can you walk there from here, and is there floorFound to stand on inside
                 foreach (var way3 in MapZones.AllExits().GroupBy(z => z.Id).Select(g => g.First()))
                 {
-                    var made = _world.ExfiltrationController.ExfiltrationPoints.FirstOrDefault(e => e && e.Settings?.Name == way3.Id);
+                    var made = _raid.World.ExfiltrationController.ExfiltrationPoints.FirstOrDefault(e => e && e.Settings?.Name == way3.Id);
                     if (!made) continue;
                     var middle = made.transform.position;
                     bool floorFound = NavMesh.SamplePosition(middle, out var floor, 30f, -1);
@@ -290,6 +291,31 @@ internal sealed partial class UnRaid
                     Log($"{box.transform.parent.name} {box.Id} at {at} with {Inside(box)} things, name {box.ItemOwner.RootItem.ShortName}, state {box.DoorState}, material {string.Join(',', box.transform.parent.GetComponentsInChildren<MeshRenderer>().Select(r => r.sharedMaterial?.name + "/" + r.sharedMaterial?.shader?.name + "/" + r.isVisible).Distinct())}");
                     break;
                 }
+            case "search":
+                {
+                    // what the F key does at the nearest UN container
+                    var box = Boxes().Where(b => b.ItemOwner != null).OrderBy(b => Vector3.Distance(b.transform.position, _me.Position)).First();
+                    foreach (var offer in InteractionContextHelper.GetAvailableActions(_me.GetComponent<GamePlayerOwner>(), box.Cast<IInteractive>()).Actions)
+                        if (offer.Name == "Search") { Log($"{box.Id} {Vector3.Distance(box.transform.position, _me.Position):0.0} m, nearest soldier {_raid.Bots.Values.Where(b => UnRoles.Contains(b.Role) && b.Player).Select(b => Vector3.Distance(b.Player.Position, box.transform.position)).DefaultIfEmpty(-1f).Min():0} m"); offer.Action.Invoke(); }
+                    break;
+                }
+            case "closeloot":
+                _me.GetComponent<GamePlayerOwner>().ClearInteractionState();
+                EFT.UI.CommonUI.Instance.InventoryScreen.Close();
+                break;
+            case "leave":
+                // what fika's leave key does for a host with nobody else in the raid
+                Singleton<AbstractGame>.Instance.Cast<BaseLocalGame<EftGamePlayerOwner>>().Stop(_me.ProfileId, ExitStatus.Survived, null, 0f);
+                break;
+            case "gone":
+                _raid.Remove(_me);
+                break;
+            case "giveradio":
+                Radio.Given.Add(_me.Id);
+                break;
+            case "who":
+                Log($"I am {_me.GetIl2CppType().FullName} / {_me.GetType().FullName}, bots here {Comfort.Common.Singleton<IBotGame>.Instantiated}");
+                break;
             case "openbox":
                 {
                     var box = Boxes().Where(b => b.ItemOwner != null).OrderBy(b => Vector3.Distance(b.transform.position, _me.Position)).First();
@@ -300,31 +326,31 @@ internal sealed partial class UnRaid
             case "walk":
                 // season exits off the bots' walkable ground: feel the way from the exit back to ground that leads here
                 foreach (var goal in MapZones.AllExits().GroupBy(z => z.Id).Select(g => g.First()))
-                    if ((a.Length < 2 || goal.Id.Contains(a[1])) && _world.ExfiltrationController.ExfiltrationPoints.Any(e => e && e.Settings?.Name == goal.Id)) Log(Walk(goal, a.Length > 4 ? new Vector3(float.Parse(a[2]), float.Parse(a[3]), float.Parse(a[4])) : (Vector3?)null));
+                    if ((a.Length < 2 || goal.Id.Contains(a[1])) && _raid.World.ExfiltrationController.ExfiltrationPoints.Any(e => e && e.Settings?.Name == goal.Id)) Log(Walk(goal, a.Length > 4 ? new Vector3(float.Parse(a[2]), float.Parse(a[3]), float.Parse(a[4])) : (Vector3?)null));
                 break;
             case "goexit":
-                var way2 = _world.ExfiltrationController.ExfiltrationPoints.First(e => e && e.Settings?.Name == a[1]);
+                var way2 = _raid.World.ExfiltrationController.ExfiltrationPoints.First(e => e && e.Settings?.Name == a[1]);
                 Go(way2.transform.position);
                 break;
             case "exit":
-                var gate = _exits.All.First(e => e.Settings.Name.Contains(string.Join(' ', a.Skip(1)), StringComparison.OrdinalIgnoreCase));
+                var gate = ((LocalEnd)End).Exits.All.First(e => e.Settings.Name.Contains(string.Join(' ', a.Skip(1)), StringComparison.OrdinalIgnoreCase));
                 Go(gate.transform.position);
                 break;
             case "entry":
                 // as if I had spawned on the side this exit is for
-                var side = _exits.All.First(e => e.Settings.Name.Contains(string.Join(' ', a.Skip(1)), StringComparison.OrdinalIgnoreCase));
+                var side = ((LocalEnd)End).Exits.All.First(e => e.Settings.Name.Contains(string.Join(' ', a.Skip(1)), StringComparison.OrdinalIgnoreCase));
                 _me.Profile.Info.EntryPoint = side.EligibleEntryPoints[0];
                 Log($"entry point is now {_me.Profile.Info.EntryPoint}, open to me {side.InfiltrationMatch(_me)}");
                 break;
             case "pockets":
-                foreach (var b in _bots.Values.Where(b => UnRoles.Contains(b.Role)))
+                foreach (var b in _raid.Bots.Values.Where(b => UnRoles.Contains(b.Role)))
                 {
                     var worn = b.Player.Equipment.GetSlot(EFT.InventoryLogic.EquipmentSlot.Pockets).ContainedItem?.TryCast<EFT.InventoryLogic.CompoundItem>();
                     Log($"{NameOf(b.Role)} #{b.Player.Id} pockets {worn?.StringTemplateId} grids {worn?.Grids?.Length}");
                 }
                 break;
             case "freeze":
-                foreach (var b in _bots.Values.Where(b => b.Owner && NameOf(b.Role).Contains(a[1], StringComparison.OrdinalIgnoreCase)))
+                foreach (var b in _raid.Bots.Values.Where(b => b.Owner && NameOf(b.Role).Contains(a[1], StringComparison.OrdinalIgnoreCase)))
                 {
                     b.Owner.StopMove();
                     b.Owner.Mover.MovementPause(float.Parse(a[2]), false);
@@ -389,6 +415,29 @@ internal sealed partial class UnRaid
                     if (a.Length > 1 && hop.parameters?.location == a[1]) Go(hop.transform.position);
                 }
                 break;
+            case "second":
+                // from here on UNTAR treats this bot like another person, what he'd hear goes to the log
+                _raid.Add(Find(a[1]).Player, new LogEnd(a[1]));
+                break;
+            case "as":
+                // as 1 state: any of these commands from the second player's side
+                _raid.Players[int.Parse(a[1])].Run(a[2..]);
+                break;
+            case "step":
+                // the second player steps into this UN exit
+                ((LogEnd)End).At = a.Length > 1 ? _raid.World.ExfiltrationController.ExfiltrationPoints.First(e => e && e.Settings?.Name.Contains(string.Join(' ', a.Skip(1)), StringComparison.OrdinalIgnoreCase) == true) : null;
+                Log(((LogEnd)End).At ? $"must wait {MustWait(((LogEnd)End).At)}" : "stepped out");
+                break;
+            case "loot":
+                // loot <luck>: opens some UN container
+                OnLoot("test" + Time.time, float.Parse(a[1]));
+                break;
+            case "seals":
+                Log("sealed for me: " + string.Join(", ", _sealed.Select(q => q.Id)));
+                break;
+            case "taken":
+                foreach (var g in _raid.Bots.Values.Where(b => b.Owner && _raid.IsTaken(b.Owner, this))) Log($"taken by another {Describe(g)}");
+                break;
             case "tp":
                 Go(new Vector3(float.Parse(a[1]), float.Parse(a[2]), float.Parse(a[3])));
                 break;
@@ -433,7 +482,7 @@ internal sealed partial class UnRaid
         var middle = new Vector3(goal.Center[0], goal.Center[1], goal.Center[2]);
         var borders = UnityEngine.Object.FindObjectsOfType<BorderZone>();
         // routes give up over long ways, so: walkable to where any bot is
-        var bots = _bots.Values.Where(b => b.Player).Select(b => b.Player.Position).ToArray();
+        var bots = _raid.Bots.Values.Where(b => b.Player).Select(b => b.Player.Position).ToArray();
 
         bool Joined(Vector3 at)
         {
@@ -568,7 +617,7 @@ internal sealed partial class UnRaid
 
     private float Distance(Tracked b) => Vector3.Distance(b.Player.Position, _me.Position);
 
-    private Tracked Find(string role) => role.StartsWith('#') ? _bots.Values.FirstOrDefault(b => "#" + b.Player.Id == role) : _bots.Values.Where(b => b.Role.ToString().Contains(role, StringComparison.OrdinalIgnoreCase) || NameOf(b.Role).Contains(role, StringComparison.OrdinalIgnoreCase)).OrderBy(Distance).FirstOrDefault();
+    private Tracked Find(string role) => role.StartsWith('#') ? _raid.Bots.Values.FirstOrDefault(b => "#" + b.Player.Id == role) : _raid.Bots.Values.Where(b => b.Role.ToString().Contains(role, StringComparison.OrdinalIgnoreCase) || NameOf(b.Role).Contains(role, StringComparison.OrdinalIgnoreCase)).OrderBy(Distance).FirstOrDefault();
 
     private string Describe(Tracked b)
     {
@@ -579,6 +628,23 @@ internal sealed partial class UnRaid
     private static string NameOf(WildSpawnType role) => role switch { UnRoles.Patrolman => "patrolman", UnRoles.Security => "security", UnRoles.Qrf => "qrf", UnRoles.Sniper => "sniper", _ => role.ToString() };
 
     private static void Log(string text) => Plugin.Logger.LogInfo("[test] " + text);
+}
+
+// stands in for the end an add-on would put on another pc
+internal sealed class LogEnd(string name) : PlayerEnd
+{
+    internal ExfiltrationPoint At;
+    private bool _shut;
+
+    internal override void Show(string text, bool bad = false) => Log($"reads {(bad ? "(bad) " : "")}{text}");
+    internal override void Relay(Player soldier, UnLine line, int recording) => Log($"hears #{soldier.Id} {line} {recording} {Voice.Recording(soldier, line, recording)?.name}");
+    internal override void Report(UnLine line) => Log($"hears headquarters {line}");
+    internal override void ReportHostile() => Log("hears headquarters call him hostile");
+    internal override void ShutExits(bool shut) => Log($"exits {((_shut = shut) ? "shut" : "open")}");
+    internal override ExfiltrationPoint WaitsAt => _shut ? null : At;
+    internal override void Proceed(ExfiltrationPoint exit) => Log($"may leave by {exit.Settings.Name}");
+    public override string ToString() => $"{name} shut {_shut} at {(At ? At.Settings.Name : "-")}";
+    private void Log(string text) => Plugin.Logger.LogInfo($"[test] player {name} {text}");
 }
 
 // what really reaches the ears while the radio talks: the whole mix, and just before it

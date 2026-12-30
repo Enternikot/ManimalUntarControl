@@ -52,6 +52,7 @@ public sealed class Plugin : BasePlugin
 #if TESTING
         Try("probe", () => new ProbePatch().Enable());
         Try("shell probe", () => new ShellProbe().Enable());
+        IL2CPPChainloader.Instance.Finished += () => Try("injected probe", () => new InjectedProbe().Enable());
         Try("menu test", () => { ClassInjector.RegisterTypeInIl2Cpp<MenuTest>(); AddComponent<MenuTest>(); });
 #endif
         Try("the season's closed flea market", () => new FleaPatch().Enable());
@@ -78,7 +79,7 @@ public sealed class Plugin : BasePlugin
             new RaidStartPatch().Enable();
             new HitPatch().Enable();
             new ExitPatch().Enable();
-            new UnLootPatch().Enable();
+            new UnLootPatch(typeof(EFT.Player)).Enable();
         });
         foreach (var patch in PerkPatches.All()) Try("modifier " + patch.GetType().Name, patch.Enable);
     }

@@ -27,7 +27,7 @@ internal static class PerkPatches
     internal static IEnumerable<ModulePatch> All() =>
     [
         new ShotPatch(), new RocketPatch(), new GrenadePatch(), new HurtPatch(), new LootPatch(), new MagazinePatch(), new CheckPatch(),
-        new ReloadPatch(), new CarryPatch(), new FriendPatch(), new NoScavPatch(), new InsurerPatch(), new EuroPatch(), new EuroRowPatch(), new WalletPatch(), new PadlockPatch(),
+        new ReloadPatch(typeof(Player.FirearmController)), new CarryPatch(), new FriendPatch(), new NoScavPatch(), new InsurerPatch(), new EuroPatch(), new EuroRowPatch(), new WalletPatch(), new PadlockPatch(),
         new KeySavedPatch(), new GymPatch(), new EnhancedPatch(), new HomePatch(), new SkillGainPatch()
     ];
 
@@ -106,9 +106,9 @@ internal sealed class CheckPatch : ModulePatch
 }
 
 // three fingers: now and then the old magazine ends up on the ground
-internal sealed class ReloadPatch : ModulePatch
+internal sealed class ReloadPatch(Type gun) : ModulePatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(Player.FirearmController), nameof(Player.FirearmController.ReloadMag));
+    protected override MethodBase GetTargetMethod() => AccessTools.DeclaredMethod(gun, nameof(Player.FirearmController.ReloadMag));
 
     [PatchPrefix]
     private static bool Prefix(Player.FirearmController __instance, Magazine magazine, Callback callback)

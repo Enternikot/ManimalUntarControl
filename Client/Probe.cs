@@ -52,4 +52,19 @@ internal sealed class ShellProbe : ModulePatch
         Plugin.Logger.LogInfo($"[test] shell at {at}, {UnityEngine.Vector3.Distance(at, Singleton<GameWorld>.Instance.MainPlayer.Position):0} m from me");
     }
 }
+
+// fika's player is a class made by a mod, not by the game. does a patch on one of those run when the game calls it
+internal sealed class InjectedProbe : ModulePatch
+{
+    private static bool _ran;
+
+    protected override MethodBase GetTargetMethod() => AccessTools.DeclaredMethod(typeof(MenuTest), "Update");
+
+    [PatchPostfix]
+    private static void Postfix(UnityEngine.MonoBehaviour __instance)
+    {
+        if (!_ran) Plugin.Logger.LogInfo($"[probe] patched {__instance.GetType().Name}, a mod's own class: runs");
+        _ran = true;
+    }
+}
 #endif

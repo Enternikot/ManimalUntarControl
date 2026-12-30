@@ -60,13 +60,9 @@ internal sealed class UnExits
         return false;
     }
 
-    internal int Count => _exits.Count;
-
 #if TESTING
     internal string Describe() => string.Join(", ", System.Linq.Enumerable.Select(_exits, e => $"{e.Settings.Name}={e.Status}"));
 #endif
-
-    internal bool IsWaiting(Player player) => Around(player);
 
     internal ExfiltrationPoint Around(Player player)
     {
@@ -78,14 +74,14 @@ internal sealed class UnExits
     internal bool Has(ExfiltrationPoint exit) => _exits.Exists(e => e && e.Pointer == exit.Pointer);
 
     // live's extra line in the exit list. runs right after the game filled the row
-    internal void Mark(ExitTimerPanel row, bool hostile)
+    internal void Mark(ExitTimerPanel row)
     {
         var exit = row._point;
         if (!exit || !Has(exit)) return;
         if (Cars.TryGetValue(exit.Settings.Name, out string name)) row._pointName.text = name.Localized();
 
-        string line = (hostile ? "EXFIL_UnEnemy_Became" : "EXFIL_NotUnEnemy").Localized();
-        if (hostile)
+        string line = (_closed ? "EXFIL_UnEnemy_Became" : "EXFIL_NotUnEnemy").Localized();
+        if (_closed)
         {
             line = $"<color=#{ColorUtility.ToHtmlStringRGB(row._lockedTextColor)}>{line}</color>";
             row._pointStatusLabel.color = row._lockedTextColor;

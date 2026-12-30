@@ -8,7 +8,7 @@ namespace UntarControl.Client;
 
 // security holds its checkpoint, patrols walk live's routes, snipers lie in wait. the game's own patrol code does the
 // walking and looking, this only decides where to
-internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
+internal sealed class Duties(MapZones zones, MapRoutes routes, Action<Player> announce)
 {
     private sealed class Spot
     {
@@ -183,7 +183,7 @@ internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
             (squad.Prey, squad.Place, _) = _called[0];
             _called.RemoveAt(0);
         }
-        Radio.Show("UNTAR Quick Reaction Forces have arrived on the location.", squad.Prey && !squad.Prey.IsAI);
+        announce(squad.Prey);
         return squad;
     }
 
@@ -197,6 +197,14 @@ internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
         foreach (var squad in _squads.Values)
             if (squad.Seen && squad.Prey == prey) return true;
         return false;
+    }
+
+    // he is out of the raid, so they finish like after a fight
+    internal void LetGo(Player prey)
+    {
+        _called.RemoveAll(c => c.Prey == prey);
+        foreach (var squad in _squads.Values)
+            if (squad.Prey == prey) squad.Prey = null;
     }
 
     // a team that is done with its last one takes the next, even on its way out
@@ -239,7 +247,7 @@ internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
         BotOwner closest = null;
         foreach (var soldier in squad.Members)
             if (!closest || Vector3.Distance(soldier.Position, nearTo) < Vector3.Distance(closest.Position, nearTo)) closest = soldier;
-        if (closest) radio.Say(closest.GetPlayer, line);
+        if (closest) Voice.Say(closest.GetPlayer, line);
     }
 
     private static bool IsAlive(Player player) => player && player.HealthController.IsAlive;
@@ -482,7 +490,7 @@ internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
         if (squad.MoveOnAt >= 0f)
         {
             if (now < squad.MoveOnAt) return;
-            if (!sniper && UnityEngine.Random.value < 0.3f) radio.Say(leader.GetPlayer, UnLine.PatrolMove);
+            if (!sniper && UnityEngine.Random.value < 0.3f) Voice.Say(leader.GetPlayer, UnLine.PatrolMove);
             Next(squad, now, false);
         }
         else if (now - squad.StuckSince > StuckAfter) Next(squad, now, true);
