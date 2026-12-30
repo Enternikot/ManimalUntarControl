@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- the only place the version and ids are kept -->
-    <ModVersion>0.1.1</ModVersion>
+    <ModVersion>0.1.2</ModVersion>
     <ModAuthor>Manimal</ModAuthor>
     <ModName>UntarControl</ModName>
     <ModGuid>com.manimal.untarcontrol</ModGuid>

@@ -64,6 +64,6 @@ public sealed class ModData(JsonUtil json)
 
     internal T Load<T>(string name) => json.Deserialize<T>(Read(name));
     internal JsonNode LoadNode(string name) => JsonNode.Parse(Read(name));
-    internal IEnumerable<string> Files(string folder) => Directory.EnumerateFiles(Path.Combine(_folder, "data", folder), "*.json");
+    internal IEnumerable<string> Files(string folder, string kind = "*.json") => Directory.EnumerateFiles(Path.Combine(_folder, "data", folder), kind);
     private string Read(string name) => File.ReadAllText(Path.Combine(_folder, "data", name));
 }

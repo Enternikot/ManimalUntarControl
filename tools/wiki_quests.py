@@ -1,11 +1,12 @@
-# the four follow-up quests nobody has captured yet. objectives and rewards come from the wiki,
-# the ids and the texts are ours. swap them for the real ones once a dump has them
+# the five follow-up quests nobody has captured yet. objectives and rewards come from the wiki,
+# the ids and the texts are ours (only vanguard has its live id). swap them for the real ones once a dump has them
 import json, os
 
 PK = '5935c25fb3acc3127c3d8cd9'
 LAY_THE_CABLE = '6b13ebdbf644adbfe16e57c1'
 INTEL = '6b1ebddd8c7fbcfe570cfb23'
 UNTAR = ['untarPatrolman', 'untarSecurity', 'untarQRF', 'untarSniper']
+SCAVS = ['assault', 'assaultGroup', 'savage', 'marksman']  # live's list, without it UNTAR counts as scavs too
 EURO, ROUBLE = '569668774bdc2da2298b4568', '5449016a4bdc2d6f028b456f'
 UN_BITS = ('_un_', 'untar', 'un_s2')
 
@@ -68,8 +69,8 @@ def build(mid, items):
     def xp(q, n):
         return reward(q, 'xp', 'Experience', {'value': n})
 
-    def quest(key, name, after, where, kind, image, finish, rewards, lines, texts, fail=None):
-        q = mid('quest/' + key)
+    def quest(key, name, after, where, kind, image, finish, rewards, lines, texts, fail=None, live_id=None):
+        q = live_id or mid('quest/' + key)
         start = [base(0, {'id': tag(key, 'after'), 'target': after, 'status': [4], 'availableAfter': 0, 'dispersion': 0,
                           'isFinisher': False, 'conditionType': 'Quest'})]
         o = {'_id': q, 'QuestName': '[UNTAR Control] ' + name, 'traderId': PK, 'location': where, 'image': image, 'type': kind,
@@ -99,7 +100,7 @@ def build(mid, items):
     find, hand = pair(k, 'intel', 0, [INTEL], 1, True)
     hunt = kills(k, 'targets', 2, 10, target='Any', maps=['Woods'])
     peace, betray = peaceful(k, 3)
-    rerouting = quest(k, 'Rerouting...', LAY_THE_CABLE, '5704e3c2d2720bac5b8b4567', 'PickUp', '/files/quest/icon/UC2.jpg', [find, hand, hunt, peace],
+    rerouting = quest(k, 'Rerouting...', LAY_THE_CABLE, '5704e3c2d2720bac5b8b4567', 'PickUp', '/files/quest/icon/untar_rerouting.jpg', [find, hand, hunt, peace],
         [xp(k, 14000), *give(k, 'eur', EURO, 1050, True), *give(k, 'm67', '58d3db5386f77426186285a0', 5),
          *give(k, 'm18', '617aa4dd8166f034d57de9c5', 3), *give(k, 'case', '6aede7fbb7967b4f540fd89d', 1)],
         {find['id']: "Locate and obtain the UNTAR mobile unit's intelligence reports on Woods", hand['id']: 'Hand over the intelligence reports',
@@ -113,7 +114,7 @@ def build(mid, items):
     bosses = ['bossBoar', 'bossBully', 'bossGluhar', 'bossKilla', 'bossKnight', 'bossKojaniy', 'bossKolontay', 'bossPartisan', 'bossSanitar',
               'bossTagilla', 'bossZryachiy', 'bossKillaAgro', 'bossTagillaAgro']
     c = kills(k, 'bosses', 0, 3, bosses)
-    hydra = quest(k, 'Decapitate the Hydra', rerouting, 'any', 'Elimination', '/files/quest/icon/UC2.jpg', [c],
+    hydra = quest(k, 'Decapitate the Hydra', rerouting, 'any', 'Elimination', '/files/quest/icon/untar_hydra.jpg', [c],
         [xp(k, 35000), *give(k, 'eur', EURO, 1200, True), *give(k, 'otv', '64abd93857958b4249003418', 2),
          unlock(k, 'afak', '60098ad7c2240c0fe85c570a', 1), unlock(k, 'surv12', '5d02797c86f774203f38e30a', 1)],
         {c['id']: 'Locate and neutralize any 3 bosses'},
@@ -130,13 +131,28 @@ def build(mid, items):
         finish += [find, hand]
         lines[find['id']] = f'Find 10 {label} not associated with UNTAR in raid' if part != 'masks' else 'Find 10 face masks in raid'
         lines[hand['id']] = f'Hand over the {label.replace("Scav ", "")}'
-    quest(k, 'Full Disclosure', hydra, 'any', 'PickUp', '/files/quest/icon/UC2.jpg', finish,
+    disclosure = quest(k, 'Full Disclosure', hydra, 'any', 'PickUp', '/files/quest/icon/untar_hydra.jpg', finish,
         [xp(k, 35000), *give(k, 'eur', EURO, 1893, True), *give(k, 'card', '5c94bbff86f7747ee735c08f', 2),
          unlock(k, 'famas', scav['famas'], 2), unlock(k, 'propital', '5c0e530286f7747fa1419862', 1)],
         lines,
         ['My superiors want evidence that the threat came from the gangs and not from us. '
          'Collect their equipment: weapons, armor, backpacks, rigs and masks. Nothing with our markings on it.',
          'A convincing exhibit. I will see that the right people look at it.'])
+
+    # Vanguard
+    k = 'vanguard'
+    city = kills(k, 'city', 0, 10, SCAVS, maps=['Interchange', 'TarkovStreets'])
+    customs = kills(k, 'customs', 1, 7, SCAVS, maps=['bigmap'])
+    shore = kills(k, 'shoreline', 2, 7, SCAVS, maps=['Shoreline'])
+    quest(k, 'Vanguard', disclosure, 'any', 'Elimination', '/files/quest/icon/UC2.jpg', [city, customs, shore],
+        [xp(k, 35000), *give(k, 'eur', EURO, 1895, True), *give(k, 'intel', '5c12613b86f7743bbe2c3f76', 1),
+         *give(k, 'maps', '62a0a124de7ac81993580542', 1),
+         unlock(k, 'sj1', '5c0e531286f7747fa54205c2', 1), unlock(k, 'grizzly', '590c657e86f77412b013051d', 1)],
+        {city['id']: 'Eliminate Scavs on Interchange or Streets of Tarkov', customs['id']: 'Eliminate Scavs on Customs',
+         shore['id']: 'Eliminate Scavs on Shoreline'},
+        ['The reports are with my superiors, so only the last sweep of the evacuation route is left. If this works, most of the civilians '
+         'still hiding in Tarkov get out. Go through every area along the way and clear it. How you do that is up to you.',
+         'The route is clear. The people leaving through it will never know your name, but I do.'], live_id='6b13fea5c23250c6adddf5af')
 
     # In and Out
     k = 'inandout'
@@ -146,7 +162,7 @@ def build(mid, items):
         {'id': tag(k, 'leave/s'), 'dynamicLocale': False, 'status': ['Transit'], 'conditionType': 'ExitStatus'},
         {'id': tag(k, 'leave/l'), 'dynamicLocale': False, 'target': ['RezervBase'], 'conditionType': 'Location'},
         {'id': tag(k, 'leave/n'), 'dynamicLocale': False, 'exitName': 'REZ_TRANSIT_19', 'conditionType': 'ExitName'}])
-    quest(k, 'In and Out', rerouting, '5704e5fad2720bc05b8b4567', 'Completion', '/files/quest/icon/UC2.jpg', [a, b, out],
+    quest(k, 'In and Out', rerouting, '5704e5fad2720bc05b8b4567', 'Completion', '/files/quest/icon/untar_in_and_out.jpg', [a, b, out],
         [xp(k, 35000), *give(k, 'rub', ROUBLE, 280000, True), *give(k, 'trooper', '5c0e655586f774045612eeb2', 2)],
         {a['id']: 'Stash an RB-PSP1 key or RB-PSP2 key in the lockers between the PSP warehouses on Reserve',
          b['id']: 'Stash an RB-PSV1 key or RB-PSV2 key in the yellow forklift near the PSV2 warehouse on Reserve',

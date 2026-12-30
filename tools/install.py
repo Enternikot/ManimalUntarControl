@@ -22,7 +22,7 @@ dll = next(p for p in built.glob('*.dll') if 'ntar' in p.name)
 files[server / dll.name] = dll
 if not (server / 'config.json').exists():
     files[server / 'config.json'] = here / 'Server/config.json'
-for p in (here / 'data').rglob('*.json'):
+for p in [*(here / 'data').rglob('*.json'), *(here / 'data').rglob('*.jpg')]:
     files[server / 'data' / p.relative_to(here / 'data')] = p
 
 for p in (here / 'Client/paint').glob('*.dxt5'):

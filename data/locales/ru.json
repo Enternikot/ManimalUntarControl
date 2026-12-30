@@ -92,5 +92,18 @@
  "76e80d8548f945205bb8af2b": "Stash an RB-PSP1 key or RB-PSP2 key in the lockers between the PSP warehouses on Reserve",
  "56a02fecbc1df407dbdeb2c1": "Stash an RB-PSV1 key or RB-PSV2 key in the yellow forklift near the PSV2 warehouse on Reserve",
  "4363a7dc2d750fbbf60f78be": "Leave Reserve through the transit to Woods",
+ "6b13fea5c23250c6adddf5af name": "Авангард [UNTAR Control]",
+ "6b13fea5c23250c6adddf5af note": "",
+ "6b13fea5c23250c6adddf5af description": "The reports are with my superiors, so only the last sweep of the evacuation route is left. If this works, most of the civilians still hiding in Tarkov get out. Go through every area along the way and clear it. How you do that is up to you.",
+ "6b13fea5c23250c6adddf5af successMessageText": "The route is clear. The people leaving through it will never know your name, but I do.",
+ "6b13fea5c23250c6adddf5af failMessageText": "",
+ "6b13fea5c23250c6adddf5af startedMessageText": "",
+ "6b13fea5c23250c6adddf5af changeQuestMessageText": "",
+ "6b13fea5c23250c6adddf5af acceptPlayerMessage": "",
+ "6b13fea5c23250c6adddf5af declinePlayerMessage": "",
+ "6b13fea5c23250c6adddf5af completePlayerMessage": "",
+ "6aef1dfdc7b7e1a0983eebd9": "Eliminate Scavs on Interchange or Streets of Tarkov",
+ "d7c3954782fb6d58cd412432": "Eliminate Scavs on Customs",
+ "6c6811b661da15a14a2d530c": "Eliminate Scavs on Shoreline",
  "ScavRole/UNTAR": "UNTAR"
 }

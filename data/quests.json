@@ -1844,7 +1844,7 @@
   "QuestName": "[UNTAR Control] Rerouting...",
   "traderId": "5935c25fb3acc3127c3d8cd9",
   "location": "5704e3c2d2720bac5b8b4567",
-  "image": "/files/quest/icon/UC2.jpg",
+  "image": "/files/quest/icon/untar_rerouting.jpg",
   "type": "PickUp",
   "isKey": false,
   "restartable": true,
@@ -2424,7 +2424,7 @@
   "QuestName": "[UNTAR Control] Decapitate the Hydra",
   "traderId": "5935c25fb3acc3127c3d8cd9",
   "location": "any",
-  "image": "/files/quest/icon/UC2.jpg",
+  "image": "/files/quest/icon/untar_hydra.jpg",
   "type": "Elimination",
   "isKey": false,
   "restartable": false,
@@ -2717,7 +2717,7 @@
   "QuestName": "[UNTAR Control] Full Disclosure",
   "traderId": "5935c25fb3acc3127c3d8cd9",
   "location": "any",
-  "image": "/files/quest/icon/UC2.jpg",
+  "image": "/files/quest/icon/untar_hydra.jpg",
   "type": "PickUp",
   "isKey": false,
   "restartable": false,
@@ -3471,12 +3471,443 @@
   "declinePlayerMessage": "58a8a89a1b1d444a393aa0b8 declinePlayerMessage",
   "completePlayerMessage": "58a8a89a1b1d444a393aa0b8 completePlayerMessage"
  },
+ "6b13fea5c23250c6adddf5af": {
+  "_id": "6b13fea5c23250c6adddf5af",
+  "QuestName": "[UNTAR Control] Vanguard",
+  "traderId": "5935c25fb3acc3127c3d8cd9",
+  "location": "any",
+  "image": "/files/quest/icon/UC2.jpg",
+  "type": "Elimination",
+  "isKey": false,
+  "restartable": false,
+  "instantComplete": false,
+  "secretQuest": false,
+  "notDisplayedQuest": false,
+  "canShowNotificationsInGame": true,
+  "isStoryQuest": false,
+  "side": "Pmc",
+  "status": 0,
+  "conditions": {
+   "AvailableForStart": [
+    {
+     "index": 0,
+     "dynamicLocale": false,
+     "visibilityConditions": [],
+     "globalQuestCounterId": "",
+     "parentId": "",
+     "props": {
+      "index": 0,
+      "dynamicLocale": false,
+      "visibilityConditions": [],
+      "globalQuestCounterId": "",
+      "parentId": ""
+     },
+     "id": "119ded5ce28fb4595eb0d943",
+     "target": "58a8a89a1b1d444a393aa0b8",
+     "status": [
+      4
+     ],
+     "availableAfter": 0,
+     "dispersion": 0,
+     "isFinisher": false,
+     "conditionType": "Quest"
+    }
+   ],
+   "AvailableForFinish": [
+    {
+     "index": 0,
+     "dynamicLocale": false,
+     "visibilityConditions": [],
+     "globalQuestCounterId": "",
+     "parentId": "",
+     "props": {
+      "index": 0,
+      "dynamicLocale": false,
+      "visibilityConditions": [],
+      "globalQuestCounterId": "",
+      "parentId": ""
+     },
+     "id": "6aef1dfdc7b7e1a0983eebd9",
+     "value": 10,
+     "type": "Elimination",
+     "oneSessionOnly": false,
+     "completeInSeconds": 0,
+     "doNotResetIfCounterCompleted": false,
+     "isResetOnConditionFailed": false,
+     "isNecessary": false,
+     "isNotGroupProgress": false,
+     "counter": {
+      "id": "8dd6e5a2492d93719d9e3d72",
+      "conditions": [
+       {
+        "id": "c978c0d4fc85a4160e4eafa5",
+        "dynamicLocale": false,
+        "target": "Savage",
+        "compareMethod": ">=",
+        "value": 0,
+        "weapon": [],
+        "distance": {
+         "value": 0,
+         "compareMethod": ">="
+        },
+        "weaponModsInclusive": [],
+        "weaponModsExclusive": [],
+        "enemyEquipmentInclusive": [],
+        "enemyEquipmentExclusive": [],
+        "weaponCaliber": [],
+        "savageRole": [
+         "assault",
+         "assaultGroup",
+         "savage",
+         "marksman"
+        ],
+        "bodyPart": [],
+        "daytime": {
+         "from": 0,
+         "to": 0
+        },
+        "enemyHealthEffects": [],
+        "enemyHealthBuffs": [],
+        "resetOnSessionEnd": false,
+        "conditionType": "Kills"
+       },
+       {
+        "id": "96e65956d207abdd352677d4",
+        "dynamicLocale": false,
+        "target": [
+         "Interchange",
+         "TarkovStreets"
+        ],
+        "conditionType": "Location"
+       }
+      ]
+     },
+     "conditionType": "CounterCreator"
+    },
+    {
+     "index": 1,
+     "dynamicLocale": false,
+     "visibilityConditions": [],
+     "globalQuestCounterId": "",
+     "parentId": "",
+     "props": {
+      "index": 1,
+      "dynamicLocale": false,
+      "visibilityConditions": [],
+      "globalQuestCounterId": "",
+      "parentId": ""
+     },
+     "id": "d7c3954782fb6d58cd412432",
+     "value": 7,
+     "type": "Elimination",
+     "oneSessionOnly": false,
+     "completeInSeconds": 0,
+     "doNotResetIfCounterCompleted": false,
+     "isResetOnConditionFailed": false,
+     "isNecessary": false,
+     "isNotGroupProgress": false,
+     "counter": {
+      "id": "3f7667bd29eb91a6f84bd3d8",
+      "conditions": [
+       {
+        "id": "43eab08a9a678006cd6f9215",
+        "dynamicLocale": false,
+        "target": "Savage",
+        "compareMethod": ">=",
+        "value": 0,
+        "weapon": [],
+        "distance": {
+         "value": 0,
+         "compareMethod": ">="
+        },
+        "weaponModsInclusive": [],
+        "weaponModsExclusive": [],
+        "enemyEquipmentInclusive": [],
+        "enemyEquipmentExclusive": [],
+        "weaponCaliber": [],
+        "savageRole": [
+         "assault",
+         "assaultGroup",
+         "savage",
+         "marksman"
+        ],
+        "bodyPart": [],
+        "daytime": {
+         "from": 0,
+         "to": 0
+        },
+        "enemyHealthEffects": [],
+        "enemyHealthBuffs": [],
+        "resetOnSessionEnd": false,
+        "conditionType": "Kills"
+       },
+       {
+        "id": "c89424bd86e64b8ad9ca74a5",
+        "dynamicLocale": false,
+        "target": [
+         "bigmap"
+        ],
+        "conditionType": "Location"
+       }
+      ]
+     },
+     "conditionType": "CounterCreator"
+    },
+    {
+     "index": 2,
+     "dynamicLocale": false,
+     "visibilityConditions": [],
+     "globalQuestCounterId": "",
+     "parentId": "",
+     "props": {
+      "index": 2,
+      "dynamicLocale": false,
+      "visibilityConditions": [],
+      "globalQuestCounterId": "",
+      "parentId": ""
+     },
+     "id": "6c6811b661da15a14a2d530c",
+     "value": 7,
+     "type": "Elimination",
+     "oneSessionOnly": false,
+     "completeInSeconds": 0,
+     "doNotResetIfCounterCompleted": false,
+     "isResetOnConditionFailed": false,
+     "isNecessary": false,
+     "isNotGroupProgress": false,
+     "counter": {
+      "id": "562939c8a10ba3bb1678f876",
+      "conditions": [
+       {
+        "id": "62e7e567e09c62dd24b608a7",
+        "dynamicLocale": false,
+        "target": "Savage",
+        "compareMethod": ">=",
+        "value": 0,
+        "weapon": [],
+        "distance": {
+         "value": 0,
+         "compareMethod": ">="
+        },
+        "weaponModsInclusive": [],
+        "weaponModsExclusive": [],
+        "enemyEquipmentInclusive": [],
+        "enemyEquipmentExclusive": [],
+        "weaponCaliber": [],
+        "savageRole": [
+         "assault",
+         "assaultGroup",
+         "savage",
+         "marksman"
+        ],
+        "bodyPart": [],
+        "daytime": {
+         "from": 0,
+         "to": 0
+        },
+        "enemyHealthEffects": [],
+        "enemyHealthBuffs": [],
+        "resetOnSessionEnd": false,
+        "conditionType": "Kills"
+       },
+       {
+        "id": "cef3e87f9862a5b1138f8206",
+        "dynamicLocale": false,
+        "target": [
+         "Shoreline"
+        ],
+        "conditionType": "Location"
+       }
+      ]
+     },
+     "conditionType": "CounterCreator"
+    }
+   ],
+   "Fail": [],
+   "AutoStart": []
+  },
+  "rewards": {
+   "Started": [],
+   "Success": [
+    {
+     "id": "4161497191cca533b061933f",
+     "type": "Experience",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "value": 35000
+    },
+    {
+     "id": "1d03546c16c39de961f1261c",
+     "type": "Item",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "target": "0ad43d72f20b577e751fbb65",
+     "value": 1895,
+     "isEncoded": false,
+     "findInRaid": false,
+     "items": [
+      {
+       "_id": "0ad43d72f20b577e751fbb65",
+       "_tpl": "569668774bdc2da2298b4568",
+       "upd": {
+        "StackObjectsCount": 1895
+       }
+      }
+     ],
+     "isDeliverByMail": true
+    },
+    {
+     "id": "fc19ef66322061be0949e834",
+     "type": "Item",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "target": "85c62473a713eb54bdb8894a",
+     "value": 1,
+     "isEncoded": false,
+     "findInRaid": true,
+     "items": [
+      {
+       "_id": "85c62473a713eb54bdb8894a",
+       "_tpl": "5c12613b86f7743bbe2c3f76",
+       "upd": {
+        "StackObjectsCount": 1
+       }
+      }
+     ],
+     "isDeliverByMail": true
+    },
+    {
+     "id": "0d8ee78db2b7bd1a3ac8bea0",
+     "type": "Item",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "target": "915d64ed0f7bb80f280ed3f4",
+     "value": 1,
+     "isEncoded": false,
+     "findInRaid": true,
+     "items": [
+      {
+       "_id": "915d64ed0f7bb80f280ed3f4",
+       "_tpl": "62a0a124de7ac81993580542",
+       "upd": {
+        "StackObjectsCount": 1
+       }
+      }
+     ],
+     "isDeliverByMail": true
+    },
+    {
+     "id": "fa8b75766df363265af9fd75",
+     "type": "AssortmentUnlock",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "target": "60444934814f8fed6f19f13a",
+     "loyaltyLevel": 1,
+     "traderId": "5935c25fb3acc3127c3d8cd9",
+     "items": [
+      {
+       "_id": "60444934814f8fed6f19f13a",
+       "_tpl": "5c0e531286f7747fa54205c2"
+      }
+     ]
+    },
+    {
+     "id": "f20fcd8a27f54e4b63201dce",
+     "type": "AssortmentUnlock",
+     "unknown": false,
+     "availableInGameEditions": [],
+     "gameMode": [],
+     "illustrationConfig": {
+      "image": "",
+      "bigImage": "",
+      "isBigImage": false
+     },
+     "isHidden": false,
+     "isImportant": false,
+     "target": "c58fd1faba0a635e9d3ba880",
+     "loyaltyLevel": 1,
+     "traderId": "5935c25fb3acc3127c3d8cd9",
+     "items": [
+      {
+       "_id": "c58fd1faba0a635e9d3ba880",
+       "_tpl": "590c657e86f77412b013051d"
+      }
+     ]
+    }
+   ],
+   "Fail": []
+  },
+  "acceptanceAndFinishingSource": "eft",
+  "progressSource": "eft",
+  "rankingModes": [],
+  "gameModes": [],
+  "arenaLocations": [],
+  "notes": {
+   "Started": null,
+   "Success": null,
+   "Fail": null
+  },
+  "inBufferZoneOnly": false,
+  "icon": "",
+  "tierAccessory": 0,
+  "rewardsInfo": [],
+  "name": "6b13fea5c23250c6adddf5af name",
+  "note": "6b13fea5c23250c6adddf5af note",
+  "description": "6b13fea5c23250c6adddf5af description",
+  "successMessageText": "6b13fea5c23250c6adddf5af successMessageText",
+  "failMessageText": "6b13fea5c23250c6adddf5af failMessageText",
+  "startedMessageText": "6b13fea5c23250c6adddf5af startedMessageText",
+  "changeQuestMessageText": "6b13fea5c23250c6adddf5af changeQuestMessageText",
+  "acceptPlayerMessage": "6b13fea5c23250c6adddf5af acceptPlayerMessage",
+  "declinePlayerMessage": "6b13fea5c23250c6adddf5af declinePlayerMessage",
+  "completePlayerMessage": "6b13fea5c23250c6adddf5af completePlayerMessage"
+ },
  "502ea89631fdd39335da4828": {
   "_id": "502ea89631fdd39335da4828",
   "QuestName": "[UNTAR Control] In and Out",
   "traderId": "5935c25fb3acc3127c3d8cd9",
   "location": "5704e5fad2720bc05b8b4567",
-  "image": "/files/quest/icon/UC2.jpg",
+  "image": "/files/quest/icon/untar_in_and_out.jpg",
   "type": "Completion",
   "isKey": false,
   "restartable": false,

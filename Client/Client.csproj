@@ -30,7 +30,7 @@
     <Error Condition="Exists('$(_Zip)')" Text="$(_Zip) exists already. Bump ModVersion or move it away." />
     <MSBuild Projects="$(_Root)Server\Server.csproj" Targets="Restore;Build" Properties="Configuration=Release" />
     <ItemGroup>
-      <_Data Include="$(_Root)data\**\*.json" />
+      <_Data Include="$(_Root)data\**\*.json;$(_Root)data\**\*.jpg" />
       <_Paint Include="paint\*.dxt5" />
       <_Sounds Include="sounds\*.bundle" />
     </ItemGroup>

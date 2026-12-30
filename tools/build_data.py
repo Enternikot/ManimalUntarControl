@@ -394,6 +394,7 @@ wiki_text['ScavRole/UNTAR'] = 'UNTAR'
 quests.update(wiki_quests)
 for lang in list(locales):
     locales[lang].update(wiki_text)
+locales['ru']['6b13fea5c23250c6adddf5af name'] = load(BACKPORT + '/SPT_Data/database/locales/global/ru.json')['6b13fea5c23250c6adddf5af name']
 save('quests.json', quests)
 for lang, t in locales.items():
     save(f'locales/{lang}.json', t)

@@ -10,6 +10,7 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Services.Image;
 using SPTarkov.Common.Models.Logging;
 
 namespace UntarControl.Server;
@@ -52,13 +53,14 @@ public sealed class Texts(ModData data, LocaleTable locales) : IOnLoad
 // after the backport's own data, before the game controller checks the tables
 [Injectable(InjectionType.Singleton, typePriority: OnLoadOrder.Preload + 10)]
 public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, Characters characters, Perks perks, TraderPerks traderPerks, HideoutPerks hideoutPerks, Restarts restarts, Containers containers, BotTable bots, BotConfig botConfig, TemplateTable templates,
-    TradersTable traders) : IOnLoad
+    TradersTable traders, ImageRouterService images) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         AddSoldiers();
         foreach (var (id, quest) in data.Quests)
             templates.Quests.TryAdd(id, quest);
+        AddPictures();
         AddOffers();
         traderPerks.SetUp();
         int boxes = containers.Add();
@@ -94,6 +96,13 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
         foreach (var (role, gear) in added.Equipment) botConfig.Equipment.TryAdd(role, gear);
         foreach (var (role, limits) in added.SpawnLimits) botConfig.ItemSpawnLimits.TryAdd(role, limits);
         botConfig.BotRolesThatMustHaveUniqueName.UnionWith(added.UniqueNames);
+    }
+
+    // routes are lower case and without the ending. spt fills in its own later and wins
+    private void AddPictures()
+    {
+        foreach (string file in data.Files("pictures", "*.jpg"))
+            images.AddRoute("/files/quest/icon/" + Path.GetFileNameWithoutExtension(file).ToLowerInvariant(), file);
     }
 
     private void AddOffers()
