@@ -44,6 +44,7 @@ internal static class Perk
         Coagulopathy = "6abe354ab9c8e746a10e3816", ThreeFingered = "6abff35e2fbf92ee0b0e5da0", TapRackRoll = "6ac02be7be64ac9f53035556",
         Heavyweight = "6abe333493a068fa5608a316", FriendsExtract = "6ac2ca8562fbcb5a1f060a7c", NoScavRuns = "6acf704f83a32465a9090a80",
         Lockpicker = "6ad9c731ed908ed04708dddd", PeacekeeperInsurance = "6ae1c2eb0fc988b86c0100b0", Deadline = "6b0703efba7b3c1bd50f023f",
+        Lucky = "6a5789f713792e2c7c0d2a5b", Unlucky = "6a578ac032cea863f505beed",
         Extrovert = "6accbd15b225cf16f80033c1", Introvert = "6accc062173abe0c9d02ee0a";
 
     // the only two live switches off in the menu and the hideout
@@ -65,6 +66,8 @@ internal sealed class RaidPerks : IDisposable
 {
     private const string Weapons = "5422acb9af1c889c16000029", Meds = "543be5664bdc2dd4348b4569", Food = "543be6674bdc2df1348b4569";
     private const float TickTime = 0.1f, AimTime = 3f, AimEffect = 5f, AimLead = 0.5f, JamMagazine = 0.15f;
+    private const float CoagulopathyTime = 5f, CoagulopathyStrength = 0.5f;
+    private static float _quietUntil;
 
     private readonly Player _me;
     // nobody gets hurt in the hideout, there is none there
@@ -73,8 +76,12 @@ internal sealed class RaidPerks : IDisposable
     private readonly Phantoms _phantoms;
     private readonly Il2CppSystem.Action<IHealthEffect> _onEffect;
     private readonly List<EBodyPart> _bleeding = [];
+    // parts whose heavy bleed is ours and still needs its timer
+    private readonly List<EBodyPart> _replacing = [];
+    private float _replacedAt;
     private HashSet<string> _active = [];
-    private float _nextTick, _nextCheck, _spawnedAt, _aimedFor, _nextBush;
+    private float _nextTick, _nextCheck, _aimedFor;
+    private bool _spawnPending, _inBush;
     private Item _held;
     private Weapon.EFireMode _mode;
     private bool _jammed;
@@ -96,7 +103,7 @@ internal sealed class RaidPerks : IDisposable
         _health = me.ActiveHealthController;
         _triggers = PerkData.Get().Triggers;
         _phantoms = new Phantoms(me, PerkData.Get().Phantoms);
-        if (_health != null) _spawnedAt = Time.time + 4f;
+        _spawnPending = _health != null;
         Refresh();
         _onEffect = new Action<IHealthEffect>(OnEffect);
         _health?.add_EffectStartedEvent(_onEffect);
@@ -124,14 +131,21 @@ internal sealed class RaidPerks : IDisposable
         if (now > _nextCheck) { _nextCheck = now + 2f; Refresh(); }
         if (_health is { IsAlive: false }) return;
 
-        if (_spawnedAt > 0 && now > _spawnedAt) { _spawnedAt = 0; Happened("spawned"); }
+        if (_spawnPending) { _spawnPending = false; Happened("spawned"); }
         WatchHands();
-        WatchMoves(now);
+        WatchMoves();
         WatchAim(passed);
         // off the game's own stack, it's still busy with the bleeding when it tells
         if (_bleeding.Count > 0)
         {
-            foreach (var part in _bleeding) _health.DoBleed(true, part);
+            _replacing.Clear();
+            _replacedAt = now;
+            // noted first, the game may tell about the new one while it's still at it
+            foreach (var part in _bleeding)
+            {
+                _replacing.Add(part);
+                _health.DoBleed(true, part);
+            }
             _bleeding.Clear();
             Tell(Perk.Coagulopathy);
         }
@@ -172,7 +186,7 @@ internal sealed class RaidPerks : IDisposable
 
     private static bool Jam(Weapon weapon) => weapon.MalfState is { } state && state.State != Weapon.EMalfunctionState.None;
 
-    private void WatchMoves(float now)
+    private void WatchMoves()
     {
         var state = _me.CurrentStateName;
         if (state != _state)
@@ -182,10 +196,11 @@ internal sealed class RaidPerks : IDisposable
             else if (state is EPlayerState.DoorInteraction or EPlayerState.Loot or EPlayerState.Pickup or EPlayerState.Open or EPlayerState.Close or EPlayerState.Unlock or EPlayerState.BreachDoor)
                 Happened("world_interaction");
         }
-        if (now < _nextBush || !_me.MovementContext.IsInBushZone || _me.Velocity.sqrMagnitude < 0.25f) return;
-        // live doesn't say how often it asks. twice a second is a line every eight minutes in the bushes
-        _nextBush = now + 0.5f;
-        Happened("moving_in_bush");
+        // one roll per run through the bushes, same test live uses
+        bool inBush = _me.MovementContext.IsInBushZone && Mathf.Clamp01(_me.MovementContext.CharacterMovementSpeed) > 0.01f;
+        if (inBush == _inBush) return;
+        _inBush = inBush;
+        if (inBush) Happened("moving_in_bush");
     }
 
     private void WatchAim(float passed)
@@ -206,6 +221,12 @@ internal sealed class RaidPerks : IDisposable
         {
             string name = IL2CPP.il2cpp_class_get_name_(IL2CPP.il2cpp_object_get_class(effect.Pointer));
             if (name == "LightBleeding" && Has(Perk.Coagulopathy)) _bleeding.Add(effect.BodyPart);
+            // an ordinary heavy bleed never runs out. the strength is live's too, though bleed damage ignores it there as well
+            else if (name == "HeavyBleeding" && Time.time - _replacedAt < 1f && _replacing.Remove(effect.BodyPart) && effect.TryCast<ActiveHealthController.Effect>() is { } heavy)
+            {
+                heavy.AddWorkTime(CoagulopathyTime, true);
+                heavy.SetStrength(CoagulopathyStrength);
+            }
             Happened("health_effect_added", null, name);
         }
         catch (Exception e) { Plugin.Logger.LogError($"Health effect check failed: {e}"); }
@@ -278,12 +299,15 @@ internal sealed class RaidPerks : IDisposable
     private static void Speak(Player me, string[] phrases)
     {
         var speaker = me.Speaker;
-        if (speaker == null || speaker.Speaking || speaker.IsBlocked) return;
+        if (speaker == null || speaker.Speaking || speaker.IsBlocked || Time.time < _quietUntil) return;
         foreach (string name in phrases.OrderBy(_ => Random.value))
         {
             if (!Enum.TryParse(name, out EPhraseTrigger line) || speaker.PhrasesBanks?.ContainsKey(line) == false) continue;
+            if (!Comfort.Common.Singleton<GameWorld>.Instance.SpeakerManager.FreeToSpeak(line, speaker.Id)) continue;
             me.Say(line, true);
             if (!speaker.Speaking) continue;
+            // the next line waits for this one to end and a second more
+            _quietUntil = Time.time + (speaker.Clip?.Clip?.length ?? 0f) + 1f;
 #if TESTING
             Plugin.Logger.LogInfo($"[test] I say {name}: {speaker.Clip?.Clip?.name}");
 #endif

@@ -41,6 +41,26 @@ internal sealed partial class UnRaid
             case "effects":
                 Log("effects: " + string.Join(", ", _me.ActiveHealthController.GetAllEffects().ToArray().Select(e => IL2CPP.il2cpp_class_get_name_(IL2CPP.il2cpp_object_get_class(e.Pointer)) + "/" + e.BodyPart + " " + e.TimeLeft.ToString("0"))));
                 return;
+            case "hp":
+                Log("hp " + string.Join(" ", new[] { EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg }.Select(p => $"{p} {_me.ActiveHealthController.GetBodyPartHealth(p).Current:0.00}")));
+                return;
+            case "pistol":
+                _me.SetInHands(_me.Inventory.Equipment.GetSlot(EquipmentSlot.Holster).ContainedItem.Cast<Weapon>(), null);
+                return;
+            case "slow":
+                // as if this weapon had no fast reload
+                _me.HandsController.Item.Cast<Weapon>().GetTemplate<WeaponTemplate>().isFastReload = a[2] == "off";
+                return;
+            case "reload":
+                // what the reload key does
+                var reloaded = _me.HandsController.Item.Cast<Weapon>();
+                var keys = _me.GetComponent<GamePlayerOwner>().HandsInputTranslator.Cast<FirearmHandsInputTranslator>();
+                string old = reloaded.GetCurrentMagazine()?.Id;
+                Log($"{reloaded.ShortName.Localized()} fast {reloaded.CanReloadFast} magazine {old} reloading {keys.ReloadExternalMagazine(reloaded, false)}");
+                return;
+            case "mags":
+                Log($"in the gun {_me.HandsController.Item.Cast<Weapon>().GetCurrentMagazine()?.Id}, on me {string.Join(" ", _me.Inventory.Equipment.GetAllItems().ToArray().Where(i => i.TryCast<Magazine>() != null).Select(i => i.Id))}");
+                return;
             case "jam":
                 var gun = _me.HandsController.Item.Cast<Weapon>();
                 gun.MalfState.ChangeStateSilent(Weapon.EMalfunctionState.Jam);

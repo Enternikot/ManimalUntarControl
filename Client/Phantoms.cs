@@ -47,8 +47,11 @@ internal sealed class Phantoms(Player me, PhantomData data)
     private static bool _broken;
 
     private readonly List<float> _due = [];
+    // when each sound on the air is over, two at once at most
+    private readonly List<float> _voices = [];
     private float _next = Time.time + data.Interval, _chance = data.Chance;
     private int _episodes;
+    private PhantomSound _last;
 
     internal void Tick(float now)
     {
@@ -59,23 +62,29 @@ internal sealed class Phantoms(Player me, PhantomData data)
             if (Random.value < _chance) Begin(now);
             else _chance += data.Increase;
         }
+        _voices.RemoveAll(end => now >= end);
         for (int i = _due.Count - 1; i >= 0; i--)
         {
             if (now < _due[i]) continue;
             _due.RemoveAt(i);
-            Play();
+            // a sound that finds both voices busy is dropped
+            if (_voices.Count >= 2) continue;
+            _voices.Add(now + Play());
         }
     }
 
     internal void Begin(float now)
     {
         _chance = data.Chance;
-        for (int i = Random.Range(data.Min, data.Max + 1); i > 0; i--) _due.Add(now + Random.Range(0f, data.Length));
+        // one slot per sound across the episode, each jittered inside its own
+        int count = Math.Max(1, Random.Range(data.Min, data.Max + 1));
+        float slot = data.Length / count;
+        for (int i = 0; i < count; i++) _due.Add(now + i * slot + Random.Range(0f, slot * 0.5f));
         _episodes++;
     }
 
     // it gets worse with every episode, live's later categories only open up then
-    private void Play()
+    private float Play()
     {
         bool indoor = me.Environment == EnvironmentType.Indoor;
         var open = data.Categories.Where(c => c.From < _episodes)
@@ -85,33 +94,40 @@ internal sealed class Phantoms(Player me, PhantomData data)
         foreach (var (weight, sounds) in open)
         {
             if ((pick -= weight) > 0) continue;
-            Play(sounds[Random.Range(0, sounds.Length)]);
-            return;
+            // never the same one twice in a row
+            int index = Random.Range(0, sounds.Length);
+            if (sounds.Length > 1 && sounds[index] == _last) index = (index + 1) % sounds.Length;
+            _last = sounds[index];
+            return Play(_last);
         }
+        return 0f;
     }
 
-    internal void Play(PhantomSound sound)
+    internal float Play(PhantomSound sound)
     {
         var audio = MonoBehaviourSingleton<BetterAudio>.Instance;
         var bank = Banks[sound.Bank];
         var look = me.LookDirection;
         look.y = 0f;
+        BetterSource source = null;
         var at = me.MainParts[BodyPartType.head].Position + Quaternion.Euler(0f, Random.Range(sound.Angle[0], sound.Angle[1]), 0f) * look.normalized * Random.Range(sound.Distance[0], sound.Distance[1]);
         if (sound.Around)
         {
             var options = PlayOptions.Default;
             options.volume = data.Volume;
             options.environment = me.Environment;
-            audio.PlayAtPoint(at, bank, ref options);
+            source = audio.PlayAtPoint(at, bank, ref options);
         }
         else
         {
             var clip = bank.PickSingleClip((int)me.Environment);
-            if (clip) audio.PlayNonspatial(clip, BetterAudio.AudioSourceGroupType.Nonspatial, 0f, data.Volume);
+            if (clip) source = audio.PlayNonspatial(clip, BetterAudio.AudioSourceGroupType.Nonspatial, 0f, data.Volume);
         }
 #if TESTING
         Plugin.Logger.LogInfo($"[test] phantom {sound.Bank} {(sound.Around ? $"{Vector3.Distance(at, me.Position):0} m away, {Vector3.SignedAngle(look, at - me.Position, Vector3.up):0} degrees off" : "in the head")}, episode {_episodes}");
 #endif
+        var playing = source ? source.GetClip(0) : null;
+        return playing ? playing.length : 3f;
     }
 
     // 37 MB, so it's read in the background, once per game start and only for someone who has the modifier

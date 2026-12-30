@@ -69,8 +69,12 @@ internal sealed class HurtPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ActiveHealthController), nameof(ActiveHealthController.ApplyDamage));
 
+    // live only counts hits that did damage
     [PatchPostfix]
-    private static void Postfix(ActiveHealthController __instance) => PerkPatches.Tell("Damage", __instance.Player, "damage_taken");
+    private static void Postfix(ActiveHealthController __instance, float damage)
+    {
+        if (damage > 0f) PerkPatches.Tell("Damage", __instance.Player, "damage_taken");
+    }
 }
 
 internal sealed class LootPatch : ModulePatch
@@ -111,7 +115,8 @@ internal sealed class ReloadPatch : ModulePatch
     {
         try
         {
-            if (PerkTicker.Raid is not { } raid || __instance._player.Pointer != raid.Me.Pointer || __instance.Weapon?.GetCurrentMagazine() == null || !raid.Drops()) return true;
+            // only the weapons that can be reloaded fast are at risk, like live
+            if (PerkTicker.Raid is not { } raid || __instance._player.Pointer != raid.Me.Pointer || __instance.Weapon?.GetCurrentMagazine() == null || __instance.Weapon?.CanReloadFast != true || !raid.Drops()) return true;
             __instance.QuickReloadMag(magazine, callback);
 #if TESTING
             Plugin.Logger.LogInfo("[test] the magazine slipped");
@@ -128,7 +133,7 @@ internal sealed class ReloadPatch : ModulePatch
 
 internal sealed class CarryPatch : ModulePatch
 {
-    private const float Middle = 5f, High = 30f;
+    private const float Middle = 5f, High = 30f, MinGap = 0.01f;
 
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(PhysicalBase), nameof(PhysicalBase.UpdateWeightLimits));
 
@@ -138,13 +143,22 @@ internal sealed class CarryPatch : ModulePatch
         try
         {
             if (PerkTicker.Raid is not { } raid || !raid.Has(Perk.Heavyweight) || __instance.Pointer != raid.Me.Physical.Pointer) return;
-            var more = new Vector2(Middle, High);
-            __instance.BaseOverweightLimits += more;
-            __instance.WalkOverweightLimits += more;
-            __instance.SprintOverweightLimits += more;
-            __instance.WalkSpeedOverweightLimits += more;
+            // the high offset is on the base limit only, the middle one goes on x of all four
+            var baseLimits = __instance.BaseOverweightLimits;
+            baseLimits.y += High;
+            __instance.BaseOverweightLimits = Middled(baseLimits);
+            __instance.WalkOverweightLimits = Middled(__instance.WalkOverweightLimits);
+            __instance.SprintOverweightLimits = Middled(__instance.SprintOverweightLimits);
+            __instance.WalkSpeedOverweightLimits = Middled(__instance.WalkSpeedOverweightLimits);
         }
         catch (Exception e) { Plugin.Logger.LogError($"Carry weight failed: {e}"); }
+    }
+
+    // never past the top limit, same clamp the game uses
+    private static Vector2 Middled(Vector2 limits)
+    {
+        limits.x = Math.Min(limits.x + Middle, Math.Max(limits.x, limits.y - MinGap));
+        return limits;
     }
 }
 
@@ -174,9 +188,7 @@ internal sealed class FriendPatch : ModulePatch
         Plugin.Logger.LogInfo($"[test] {open.Count} of {exits.ScavExfiltrationPoints.Length} scav exits to pick from, {posts.Count} UN posts on {Singleton<GameWorld>.Instance.LocationId}");
 #endif
         if (open.Count == 0) return null;
-        // like the game does for scavs: not one right next to where you start
-        open.Sort((a, b) => Away(b).CompareTo(Away(a)));
-        var pick = open[UnityEngine.Random.Range(0, (open.Count + 1) / 2)];
+        var pick = open[UnityEngine.Random.Range(0, open.Count)];
         exits.AssignScavIdToPoint(pick, me.Profile.Id);
 
         var all = new List<ExfiltrationPoint>(mine) { pick };
