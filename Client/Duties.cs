@@ -3,70 +3,71 @@ using System.Collections.Generic;
 using EFT;
 using UnityEngine;
 using UnityEngine.AI;
-using Object = UnityEngine.Object;
 
 namespace UntarControl.Client;
 
-// security holds its checkpoint, the patrol roams. the game's own patrol code does the walking and looking,
-// this only decides which points it may use
-internal sealed class Duties(MapZones zones, UnExits exits)
+// security holds its checkpoint, patrols walk live's routes, snipers lie in wait. the game's own patrol code does the
+// walking and looking, this only decides where to
+internal sealed class Duties(MapZones zones, MapRoutes routes, Radio radio)
 {
+    private sealed class Spot
+    {
+        internal Vector3 At;
+        internal PatrolWay Way;
+        internal IntPtr Guard;
+    }
+
     private sealed class Post
     {
         internal Zone Zone;
-        internal PatrolWay Way;
+        internal List<Spot> Spots;
+        internal bool Taken;
+    }
+
+    private sealed class Guard
+    {
+        internal Spot Spot;
+        internal float MoveOnAt;
     }
 
     private sealed class Squad
     {
         internal readonly List<BotOwner> Members = [];
-        internal bool Seen;
+        internal readonly List<int> Lately = [];
+        internal WildSpawnType Role;
+        internal bool Seen, Fought, Leaving;
         internal Post Post;
-        internal bool NoPost;
         internal BotOwner Leader;
+        internal Route Route;
+        internal int At = -1;
         internal PatrolWay Way;
-        internal BlackDivisionSeasonPatrolPoint At, Before;
-        internal float MoveOnAt = -1f, StuckSince, Closest;
-        internal IntPtr Target;
-        internal int Visited, Stops;
-        internal bool Hunts;
+        internal float MoveOnAt = -1f, StuckSince, Closest, LastContact, MovedAt;
         internal Player Prey;
-        internal Vector3 Aim;
-        internal float MovedAt;
+        internal Vector3? Place;
+        internal Vector3 Aim, Start;
+        internal float PlaceSince;
+        internal bool Reached;
     }
 
-    private const float Arrived = 3f, StuckAfter = 45f;
+    private const float Arrived = 3f, StuckAfter = 45f, HelpRadius = 250f;
     private const string HuntWay = "UN hunt";
 
     // the hold patch asks this for every soldier on every decision
     internal static readonly HashSet<IntPtr> OnDuty = [];
 
     private readonly Dictionary<IntPtr, Squad> _squads = [];
-    private readonly HashSet<IntPtr> _posted = [];
+    private readonly Dictionary<IntPtr, Guard> _guards = [];
     private readonly Dictionary<IntPtr, float> _fought = [];
     private readonly List<Post> _posts = [];
-    private readonly List<PatrolWay> _areas = [];
     private readonly NavMeshPath _path = new();
-    private readonly List<(Player Prey, float Until)> _called = [];
-    private BlackDivisionSeasonPatrolPoint[] _route;
+    private readonly List<(Player Prey, Vector3? Place, float Until)> _called = [];
 
     internal void Start()
     {
         OnDuty.Clear();
         foreach (var zone in zones.Checkpoints) _posts.Add(new Post { Zone = zone });
-
-        // season 1 left its black division routes in three of the maps UNTAR patrols
-        _route = Object.FindObjectsOfType<BlackDivisionSeasonPatrolPoint>();
-        foreach (var zone in Object.FindObjectsOfType<BotZone>())
-        {
-            if (zone.SnipeZone || zone.PatrolWays == null) continue;
-            foreach (var way in zone.PatrolWays)
-                if (way && way.PatrolType == PatrolType.patrolling && way.Points.Count > 1 && !IsRoute(way)) _areas.Add(way);
-        }
-        Plugin.Logger.LogInfo($"UN duties: {_posts.Count} posts, {(_route.Length > 1 ? $"a route of {_route.Length} points" : $"{_areas.Count} patrol areas")}.");
+        Plugin.Logger.LogInfo($"UN duties: {_posts.Count} posts, {routes.Ways.Count} ways, {routes.Leave.Count} places to leave.");
     }
-
-    private static bool IsRoute(PatrolWay way) => way.Points[0].TryCast<BlackDivisionSeasonPatrolPoint>() != null;
 
     internal void Tick(IEnumerable<(BotOwner Owner, WildSpawnType Role)> soldiers, float now)
     {
@@ -81,9 +82,10 @@ internal sealed class Duties(MapZones zones, UnExits exits)
             if (!owner || owner.IsDead || owner.BotState != EBotState.Active || owner.PatrollingData?.PointChooser == null || owner.BotsGroup == null) continue;
             OnDuty.Add(owner.Pointer);
             var id = owner.BotsGroup.Pointer;
-            if (!_squads.TryGetValue(id, out var squad)) _squads[id] = squad = NewSquad(role);
-            // a team on the hunt knows where to go, it doesn't sit in cover for someone it lost sight of
-            if (IsAlive(squad.Prey))
+            if (!_squads.TryGetValue(id, out var squad)) _squads[id] = squad = NewSquad(role, owner.Position, now);
+            if (owner.Memory.HaveEnemy) (squad.LastContact, squad.Fought) = (now, true);
+            // a team on its way knows where to go, it doesn't sit in cover for someone it lost sight of
+            if (IsAlive(squad.Prey) || (squad.Place != null && !squad.Reached))
             {
                 // SAIN searches for him instead of sitting there, so close by that is left to it
                 if (OtherMods.HasSain) OtherMods.Expected.Add(owner.Pointer);
@@ -99,9 +101,16 @@ internal sealed class Duties(MapZones zones, UnExits exits)
         foreach (var squad in _squads.Values)
         {
             if (!squad.Seen) continue;
-            if (!squad.NoPost && squad.Post == null) TakePost(squad);
+            if (squad.Fought && now - squad.LastContact > 30f)
+            {
+                squad.Fought = false;
+                if (squad.Role == UnRoles.Security) Say(squad, UnLine.AreaSecure, squad.Members[0].Position);
+            }
+            if (squad.Role == UnRoles.Security && squad.Post == null) TakePost(squad);
             if (squad.Post != null) HoldPost(squad, now);
             else if (IsAlive(squad.Prey)) Chase(squad, now);
+            else if (squad.Role == UnRoles.Qrf) Finish(squad, now);
+            else if (squad.Place != null) Help(squad, now);
             else Roam(squad, now);
         }
     }
@@ -135,11 +144,10 @@ internal sealed class Duties(MapZones zones, UnExits exits)
     }
 
     // SAIN goes looking for an enemy it lost, however far that is. a man with a post turns back
-    internal static void KeepNear(BotOwner soldier, Vector3 home, float now)
+    private static void TurnBack(BotOwner soldier, float now)
     {
-        if (Vector3.Distance(soldier.Position, home) < 50f) return;
         OtherMods.Expected.Add(soldier.Pointer);
-        DropLost(soldier, now, 20f, OtherMods.NotYet);
+        DropLost(soldier, now, 30f, 0f);
     }
 
     // a noise can hold a whole team up for the better part of a minute
@@ -166,20 +174,21 @@ internal sealed class Duties(MapZones zones, UnExits exits)
         request.Dispose();
     }
 
-    private Squad NewSquad(WildSpawnType role)
+    private Squad NewSquad(WildSpawnType role, Vector3 at, float now)
     {
-        var squad = new Squad { NoPost = role != UnRoles.Security, Hunts = role == UnRoles.Qrf };
-        if (squad.Hunts && _called.Count > 0)
+        var squad = new Squad { Role = role, Start = at, LastContact = now };
+        if (role != UnRoles.Qrf) return squad;
+        if (_called.Count > 0)
         {
-            squad.Prey = _called[0].Prey;
+            (squad.Prey, squad.Place, _) = _called[0];
             _called.RemoveAt(0);
         }
-        if (squad.Hunts) Radio.Show("UNTAR Quick Reaction Forces have arrived on the location.", squad.Prey && !squad.Prey.IsAI);
+        Radio.Show("UNTAR Quick Reaction Forces have arrived on the location.", squad.Prey && !squad.Prey.IsAI);
         return squad;
     }
 
-    // for a team that is about to spawn
-    internal void SendNextAfter(Player prey, float now) => _called.Add((prey, now + 90f));
+    // for a team that is about to spawn. without anyone to hunt it holds the place it was called to
+    internal void SendNextAfter(Player prey, Vector3? place, float now) => _called.Add((prey, place, now + 90f));
 
     internal bool IsHunted(Player prey, float now)
     {
@@ -190,13 +199,14 @@ internal sealed class Duties(MapZones zones, UnExits exits)
         return false;
     }
 
-    // a team that is done with its last one takes the next
+    // a team that is done with its last one takes the next, even on its way out
     internal bool Redirect(Player prey)
     {
         foreach (var squad in _squads.Values)
         {
-            if (!squad.Seen || !squad.Hunts || IsAlive(squad.Prey)) continue;
+            if (!squad.Seen || squad.Role != UnRoles.Qrf || IsAlive(squad.Prey)) continue;
             squad.Prey = prey;
+            squad.Leaving = false;
             squad.MoveOnAt = -1f;
             squad.Aim = default;
             return true;
@@ -204,39 +214,136 @@ internal sealed class Duties(MapZones zones, UnExits exits)
         return false;
     }
 
+    // patrols close enough come over when one of theirs is attacked
+    internal void CallHelp(Vector3 place, Player attacker, BotsGroup victims, float now)
+    {
+        foreach (var squad in _squads.Values)
+        {
+            if (!squad.Seen || squad.Role != UnRoles.Patrolman || squad.Members[0].BotsGroup.Pointer == victims?.Pointer) continue;
+            if (Vector3.Distance(squad.Members[0].Position, place) > HelpRadius) continue;
+            if (squad.Place is { } known)
+            {
+                if (Vector3.Distance(known, place) < 30f) squad.LastContact = now;
+                continue;
+            }
+            (squad.Place, squad.PlaceSince, squad.LastContact, squad.Reached, squad.MoveOnAt) = (place, now, now, false, -1f);
+            var rules = squad.Members[0].BotsGroup.BotGroupHostility;
+            if (attacker && rules.InnerHostilityData.EnemiesByWarn.Add(attacker.Id)) rules.UpdateHostilityStatusForAllPlayers();
+            Say(squad, UnLine.SupportAlly, place);
+            Plugin.Logger.LogInfo($"A UN patrol goes to help, {Vector3.Distance(squad.Members[0].Position, place):0} m away.");
+        }
+    }
+
+    private void Say(Squad squad, UnLine line, Vector3 nearTo)
+    {
+        BotOwner closest = null;
+        foreach (var soldier in squad.Members)
+            if (!closest || Vector3.Distance(soldier.Position, nearTo) < Vector3.Distance(closest.Position, nearTo)) closest = soldier;
+        if (closest) radio.Say(closest.GetPlayer, line);
+    }
+
     private static bool IsAlive(Player player) => player && player.HealthController.IsAlive;
 
     private void Chase(Squad squad, float now)
     {
+        squad.LastContact = now;
+        Go(squad, squad.Prey.Position, now);
+    }
+
+    // help stays until half a minute without a fight, and doesn't walk there forever
+    private void Help(Squad squad, float now)
+    {
+        var place = squad.Place.Value;
+        if (!squad.Reached)
+        {
+            squad.Reached = Vector3.Distance(squad.Members[0].Position, place) < 20f || now - squad.PlaceSince > 90f;
+            squad.LastContact = now;
+            Go(squad, place, now);
+            return;
+        }
+        if (now - squad.LastContact < 30f) return;
+        squad.Place = null;
+        Say(squad, UnLine.AreaSecure, place);
+        BackToRoute(squad);
+    }
+
+    // a reaction team holds the area for three minutes after its last fight, then it leaves the map
+    private void Finish(Squad squad, float now)
+    {
+        if (!squad.Leaving)
+        {
+            if (squad.Place is { } place)
+            {
+                squad.Reached |= Vector3.Distance(squad.Members[0].Position, place) < 20f;
+                Go(squad, place, now);
+            }
+            if (now - squad.LastContact < 180f) return;
+            (squad.Leaving, squad.Reached) = (true, false);
+            squad.MoveOnAt = -1f;
+            squad.Place = PlaceToLeave(squad.Members[0].Position) ?? squad.Start;
+            Plugin.Logger.LogInfo($"A reaction team is leaving, {Vector3.Distance(squad.Members[0].Position, squad.Place.Value):0} m to go.");
+        }
+        var way = squad.Place.Value;
+        Go(squad, way, now, false);
+        // whoever is there goes, the rest pick a new leader and follow
+        foreach (var soldier in squad.Members)
+        {
+            if (soldier.Memory.HaveEnemy || Vector3.Distance(soldier.Position, way) > (soldier.Boss.IamBoss ? 4f : 10f)) continue;
+            soldier.LeaveData.RemoveFromMap();
+            squad.Leader = null;
+        }
+    }
+
+    private Vector3? PlaceToLeave(Vector3 from)
+    {
+        Vector3? best = null;
+        float distance = float.MaxValue;
+        foreach (var p in routes.Leave)
+        {
+            var at = new Vector3(p[0], p[1], p[2]);
+            float d = Vector3.Distance(at, from);
+            if (d < distance && CanWalk(from, at)) (best, distance) = (at, d);
+        }
+        return best;
+    }
+
+    private void Go(Squad squad, Vector3 to, float now, bool run = true)
+    {
         var leader = FindLeader(squad);
         if (!leader || !IsFree(leader)) return;
-        // so he picks a patrol of his own once this is over
+        // so he picks up his route again once this is over
         squad.Leader = null;
-        float left = Vector3.Distance(leader.Position, squad.Prey.Position);
-        if (left > 30f)
+        float left = Vector3.Distance(leader.Position, to);
+        if (run && left > 30f)
         {
             leader.PatrollingData.PatrolPathControl._shallRun = true;
             leader.SetTargetMoveSpeed(1f);
         }
         if (leader.Mover.IsMoving) squad.MovedAt = now;
-        if (now < squad.MoveOnAt || !NavMesh.SamplePosition(squad.Prey.Position, out var hit, 10f, -1)) return;
+        if (now < squad.MoveOnAt || !NavMesh.SamplePosition(to, out var hit, 10f, -1)) return;
         squad.MoveOnAt = now + Mathf.Clamp(left / 20f, 3f, 15f);
         // far off, a new route from here can lead back the way he came. he keeps the one he has unless he's stuck
-        if (squad.Way?.name == HuntWay && now - squad.MovedAt < 4f && Vector3.Distance(squad.Aim, hit.position) < left * 0.2f) return;
+        if (squad.Way && squad.Way.name == HuntWay && now - squad.MovedAt < 4f && Vector3.Distance(squad.Aim, hit.position) < Mathf.Max(left * 0.2f, 1f)) return;
+        // there already
+        if (left < Arrived && Vector3.Distance(squad.Aim, hit.position) < 1f) return;
         squad.Aim = hit.position;
 
         // two points in turn, he wouldn't set off again for the one he is already walking to
-        if (squad.Way?.name != HuntWay)
-        {
-            squad.Way = NewWay(HuntWay);
-            for (int i = 0; i < 2; i++) AddPoint(squad.Way, hit.position);
-        }
+        if (!squad.Way || squad.Way.name != HuntWay) squad.Way = NewWay(HuntWay, hit.position, hit.position);
         var points = squad.Way.Points;
         var next = points[1];
         next.transform.position = hit.position;
         points.RemoveAt(1);
         points.Insert(0, next);
         Send(leader, squad.Way, next);
+    }
+
+    private static void BackToRoute(Squad squad)
+    {
+        squad.Leader = null;
+        squad.Way = null;
+        squad.At = -1;
+        squad.MoveOnAt = -1f;
     }
 
     internal bool IsManned(Zone zone)
@@ -253,73 +360,76 @@ internal sealed class Duties(MapZones zones, UnExits exits)
         float distance = float.MaxValue;
         foreach (var post in _posts)
         {
-            if (post.Way) continue;
+            if (post.Taken) continue;
             float d = Vector3.Distance(at, CenterOf(post.Zone));
             if (d < distance) (best, distance) = (post, d);
         }
-        if (best == null || !BuildPost(best, at))
+        if (best != null) best.Spots ??= FindSpots(best.Zone, at);
+        if (best == null || best.Spots.Count < 2)
         {
-            squad.NoPost = true;
+            squad.Role = UnRoles.Patrolman;
             Plugin.Logger.LogInfo("A UN security squad has no post to hold and patrols instead.");
             return;
         }
+        best.Taken = true;
         squad.Post = best;
-        Plugin.Logger.LogInfo($"A UN security squad holds {best.Zone.Id}, {distance:0} m away, {best.Way.Points.Count} spots.");
+        Plugin.Logger.LogInfo($"A UN security squad holds {best.Zone.Id}, {distance:0} m away, {best.Spots.Count} spots.");
     }
 
-    // where the UN exit is part of the checkpoint, that is what they guard
-    private Vector3 CenterOf(Zone zone)
-    {
-        var center = new Vector3(zone.Center[0], zone.Center[1], zone.Center[2]);
-        return exits.TryFindIn(zone, center, out var exit) ? exit : center;
-    }
+    private static Vector3 CenterOf(Zone zone) => new(zone.Center[0], zone.Center[1], zone.Center[2]);
 
-    private bool BuildPost(Post post, Vector3 from)
+    private List<Spot> FindSpots(Zone zone, Vector3 from)
     {
-        var center = CenterOf(post.Zone);
-        var spots = new List<Vector3>();
-        foreach (float radius in new[] { 5f, 9f, 13f, 17f })
-            for (int i = 0; i < 6 && spots.Count < 8; i++)
-            {
-                var at = center + Quaternion.Euler(0f, i * 60f + radius * 7f, 0f) * Vector3.forward * radius;
-                if (!NavMesh.SamplePosition(at, out var hit, 2.5f, -1) || !post.Zone.Contains(hit.position, 3f, 3f)) continue;
-                if (spots.Exists(s => Vector3.Distance(s, hit.position) < 5f) || !CanWalk(from, hit.position)) continue;
-                spots.Add(hit.position);
-            }
-        if (spots.Count < 2) return false;
-
-        var way = NewWay("UN post " + post.Zone.Id);
-        foreach (var spot in spots) AddPoint(way, spot);
-        post.Way = way;
-        return true;
-    }
-
-    private static void AddPoint(PatrolWay way, Vector3 at)
-    {
-        var box = new GameObject("UN spot");
-        box.transform.SetParent(way.transform, false);
-        box.transform.position = at;
-        var point = box.AddComponent<PatrolPoint>();
-        point.PatrolPointType = PatrolPointType.stayPoint;
-        point.PatrolWay = way;
-        way.Points.Add(point);
+        var spots = new List<Spot>();
+        foreach (var at in routes.SpotsOf(zone))
+            if (NavMesh.SamplePosition(at, out var hit, 2f, -1) && CanWalk(from, hit.position))
+                spots.Add(new Spot { At = hit.position, Way = NewWay("UN post " + zone.Id, hit.position) });
+        return spots;
     }
 
     private void HoldPost(Squad squad, float now)
     {
+        foreach (var spot in squad.Post.Spots)
+            if (spot.Guard != IntPtr.Zero && !squad.Members.Exists(m => m.Pointer == spot.Guard)) spot.Guard = IntPtr.Zero;
         foreach (var soldier in squad.Members)
         {
-            if (OtherMods.HasSain) KeepNear(soldier, CenterOf(squad.Post.Zone), now);
+            if (OtherMods.HasSain && !squad.Post.Zone.Contains(soldier.Position, 10f, 10f)) TurnBack(soldier, now);
             // guards dont wander off to loot crates
             var loot = soldier.PatrollingData.LootData;
             if (loot.CachedLootPoint != null) loot.DropCachedPoint(PatrolLootPointsData.EAIDropLootPointCause.Period);
             loot._nextCheck = now + 10f;
 
-            if (_posted.Contains(soldier.Pointer) || !IsFree(soldier)) continue;
-            _posted.Add(soldier.Pointer);
-            StandAlone(soldier);
-            Send(soldier, squad.Post.Way);
+            if (!IsFree(soldier)) continue;
+            if (!_guards.TryGetValue(soldier.Pointer, out var guard))
+            {
+                _guards[soldier.Pointer] = guard = new Guard();
+                StandAlone(soldier);
+                TakeSpot(squad.Post, soldier, guard, true);
+            }
+            if (guard.Spot == null) continue;
+            if (guard.MoveOnAt < 0f)
+            {
+                if (Vector3.Distance(soldier.Position, guard.Spot.At) < Arrived) guard.MoveOnAt = now + UnityEngine.Random.Range(20f, 40f);
+                else if (now > -guard.MoveOnAt) TakeSpot(squad.Post, soldier, guard, false);
+            }
+            else if (now > guard.MoveOnAt) TakeSpot(squad.Post, soldier, guard, false);
         }
+    }
+
+    // until he is there the time is a negative one: when to give up on this spot
+    private static void TakeSpot(Post post, BotOwner soldier, Guard guard, bool nearest)
+    {
+        guard.MoveOnAt = -(Time.time + 90f);
+        var free = post.Spots.FindAll(s => s.Guard == IntPtr.Zero && s != guard.Spot);
+        if (free.Count == 0) return;
+        var next = free[UnityEngine.Random.Range(0, free.Count)];
+        if (nearest)
+            foreach (var spot in free)
+                if (Vector3.Distance(spot.At, soldier.Position) < Vector3.Distance(next.At, soldier.Position)) next = spot;
+        if (guard.Spot != null) guard.Spot.Guard = IntPtr.Zero;
+        next.Guard = soldier.Pointer;
+        guard.Spot = next;
+        Send(soldier, next.Way, next.Way.Points[0]);
     }
 
     // a follower trails his leader in a column, a guard keeps a spot of his own
@@ -345,158 +455,162 @@ internal sealed class Duties(MapZones zones, UnExits exits)
     {
         var leader = FindLeader(squad);
         if (!leader) return;
+        bool sniper = squad.Role == UnRoles.Sniper;
+        if (sniper && OtherMods.HasSain && squad.At >= 0)
+            foreach (var soldier in squad.Members)
+                if (Vector3.Distance(soldier.Position, squad.Route.At(squad.At)) > 50f) TurnBack(soldier, now);
         if (!IsFree(leader))
         {
             squad.StuckSince = now;
             return;
         }
+        if (squad.Route == null && !TakeRoute(squad, leader.Position)) return;
         if (leader != squad.Leader)
         {
             squad.Leader = leader;
-            squad.MoveOnAt = -1f;
-            Next(squad, now);
+            Next(squad, now, true);
             return;
         }
 
-        var target = leader.PatrollingData.CurPatrolPoint?.TargetPoint;
-        if (!target)
-        {
-            Next(squad, now);
-            return;
-        }
-        if (target.Pointer != squad.Target)
-        {
-            squad.Target = target.Pointer;
-            squad.Visited++;
-            squad.Closest = float.MaxValue;
-        }
-
-        float left = Vector3.Distance(leader.Position, target.position);
+        float left = Vector3.Distance(leader.Position, squad.Aim);
         if (left < squad.Closest - 1f)
         {
             squad.Closest = left;
             squad.StuckSince = now;
         }
-        if (_route.Length > 1)
+        if (left < Arrived && squad.MoveOnAt < 0f) squad.MoveOnAt = now + (sniper ? UnityEngine.Random.Range(300f, 420f) : UnityEngine.Random.Range(10f, 25f));
+        if (squad.MoveOnAt >= 0f)
         {
-            if (left < Arrived && squad.MoveOnAt < 0f)
-                squad.MoveOnAt = now + (squad.At && squad.At.isPointOfInterest ? UnityEngine.Random.Range(15f, 30f) : UnityEngine.Random.value < 0.3f ? UnityEngine.Random.Range(6f, 12f) : 0f);
-            if (squad.MoveOnAt >= 0f ? now >= squad.MoveOnAt : now - squad.StuckSince > StuckAfter) Next(squad, now);
+            if (now < squad.MoveOnAt) return;
+            if (!sniper && UnityEngine.Random.value < 0.3f) radio.Say(leader.GetPlayer, UnLine.PatrolMove);
+            Next(squad, now, false);
         }
-        // the game picks the points inside an area by itself, so only the area is changed here
-        else if (squad.Visited > squad.Stops || (left > Arrived && now - squad.StuckSince > StuckAfter)) Next(squad, now);
+        else if (now - squad.StuckSince > StuckAfter) Next(squad, now, true);
     }
 
-    private void Next(Squad squad, float now)
+    // the way that starts closest, before one another squad already walks
+    private bool TakeRoute(Squad squad, Vector3 at)
     {
-        bool stuck = squad.MoveOnAt < 0f && squad.At;
+        float distance = float.MaxValue;
+        foreach (var route in routes.Ways)
+        {
+            if (route.Kind == "sniper" != (squad.Role == UnRoles.Sniper)) continue;
+            float d = Vector3.Distance(route.At(route.NearestTo(at)), at);
+            foreach (var other in _squads.Values)
+                if (other != squad && other.Seen && other.Route == route) d += 10000f;
+            if (d < distance) (squad.Route, distance) = (route, d);
+        }
+        if (squad.Route != null) Plugin.Logger.LogInfo($"A UN {(squad.Role == UnRoles.Sniper ? "sniper" : "patrol")} takes a way of {squad.Route.Points.Length} points ({squad.Route.Kind}), {distance % 10000f:0} m away.");
+        return squad.Route != null;
+    }
+
+    private void Next(Squad squad, float now, bool nearest)
+    {
+        int next = nearest ? Nearest(squad) : Onward(squad);
+        if (next < 0) next = Nearest(squad);
         squad.MoveOnAt = -1f;
         squad.StuckSince = now;
         squad.Closest = float.MaxValue;
-        if (_route.Length > 1) NextOnRoute(squad, stuck);
-        else NextArea(squad);
-    }
-
-    private void NextOnRoute(Squad squad, bool stuck)
-    {
-        var leader = squad.Leader;
-        BlackDivisionSeasonPatrolPoint next = null;
-        var ways = squad.At ? squad.At.NextPointVariants : null;
-        if (ways != null && !stuck)
-        {
-            int from = UnityEngine.Random.Range(0, Math.Max(1, ways.Count));
-            for (int i = 0; i < ways.Count && !next; i++)
-            {
-                var way = ways[(from + i) % ways.Count];
-                if (way && way != squad.Before && way != squad.At && CanWalk(leader.Position, way.position)) next = way;
-            }
-        }
-        // at the start, at a dead end, or when the way there is blocked
-        if (!next)
-        {
-            float distance = float.MaxValue;
-            foreach (var point in _route)
-            {
-                float d = Vector3.Distance(point.position, leader.Position);
-                if (d >= distance || d < Arrived || point == squad.At || point == squad.Before || !CanWalk(leader.Position, point.position)) continue;
-                (next, distance) = (point, d);
-            }
-        }
-        if (!next) return;
-        squad.Before = squad.At;
+        if (next < 0) return;
         squad.At = next;
-        if (!squad.Way || squad.Way.name == HuntWay) squad.Way = NewWay("UN patrol");
-        squad.Way.Points.Clear();
-        squad.Way.Points.Add(next);
-        Send(leader, squad.Way);
+        squad.Lately.Add(next);
+        if (squad.Lately.Count > (squad.Route.Kind == "route" ? 12 : 3)) squad.Lately.RemoveAt(0);
+        squad.Aim = squad.Route.At(next);
+        squad.Way = NewWay("UN patrol", squad.Aim);
+        Send(squad.Leader, squad.Way, squad.Way.Points[0]);
     }
 
-    private void NextArea(Squad squad)
+    // along the route's own links, not back to where he just was
+    private int Onward(Squad squad)
     {
-        var leader = squad.Leader;
-        squad.Visited = 0;
-        squad.Stops = UnityEngine.Random.Range(3, 6);
-        var near = new List<PatrolWay>();
-        foreach (float reach in new[] { 350f, 700f, 1500f })
-        {
-            foreach (var way in _areas)
-            {
-                float d = Vector3.Distance(way.MiddlePos, leader.Position);
-                if (way != squad.Way && d is > 60f && d < reach) near.Add(way);
-            }
-            if (near.Count > 1) break;
-            near.Clear();
-        }
-        while (near.Count > 0)
-        {
-            int i = UnityEngine.Random.Range(0, near.Count);
-            var way = near[i];
-            near.RemoveAt(i);
-            if (!CanWalk(leader.Position, way.Points[0].position)) continue;
-            squad.Way = way;
-            Send(leader, way);
-            return;
-        }
+        var route = squad.Route;
+        var from = squad.Leader.Position;
+        var ways = new List<int>();
+        if (route.Kind == "route") ways.AddRange(route.Next[squad.At]);
+        else
+            for (int i = 0; i < route.Points.Length; i++) ways.Add(i);
+        int before = squad.Lately.Count > 1 ? squad.Lately[^2] : -1;
+        ways.RemoveAll(i => i == squad.At || !CanWalk(from, route.At(i)));
+        var fresh = ways.FindAll(i => !squad.Lately.Contains(i));
+        if (fresh.Count == 0) fresh = ways.FindAll(i => i != before);
+        if (fresh.Count == 0) fresh = ways;
+        return fresh.Count == 0 ? -1 : fresh[UnityEngine.Random.Range(0, fresh.Count)];
     }
 
-    private static void Send(BotOwner soldier, PatrolWay way, PatrolPoint to = null)
+    private int Nearest(Squad squad)
+    {
+        int best = -1;
+        float distance = float.MaxValue;
+        var from = squad.Leader.Position;
+        for (int i = 0; i < squad.Route.Points.Length; i++)
+        {
+            if (i == squad.At) continue;
+            // one he may not get to is still better than standing around
+            float d = Vector3.Distance(squad.Route.At(i), from) + (CanWalk(from, squad.Route.At(i)) ? 0f : 10000f);
+            if (d < distance) (best, distance) = (i, d);
+        }
+        return best;
+    }
+
+    private static void Send(BotOwner soldier, PatrolWay way, PatrolPoint to)
     {
         var data = soldier.PatrollingData;
         var points = data.PointControl;
         // or the game swaps it for one of the spawn zone's own ways after a while
         data.PointChooser._canChangeWays = false;
-        if (points.Way) points.Way.RemoveMe(soldier);
+        // bots like to stop short of a point by a random share of the way. a post is no good from 100 m away
+        soldier.Settings.FileSettings.Patrol.CHANCE_TO_CUT_WAY_0_100 = 0f;
+        (data.PointChooser.WasCutted, data.PointChooser.PathDistCoef) = (false, 1f);
+        var old = points.Way;
+        if (old) old.RemoveMe(soldier);
         points.Way = way;
         way.AddUser(soldier);
-        // a leader's chooser wants points with room for his men and quietly skips the rest. he then stood around until
-        // his time at the old spot was up
-        var next = to ? new PatrolPointContainer(to) : data.PointChooser.FindNextPoint(true, true, -1, false, null);
-        if (next?.TargetPoint && data.CurPatrolPoint?.TargetPoint?.Pointer != next.TargetPoint.Pointer) points.SetTarget(next);
+        // given by hand: a leader's chooser wants points with room for his men and quietly skips the rest
+        if (data.CurPatrolPoint?.TargetPoint?.Pointer != to.Pointer) points.SetTarget(new PatrolPointContainer(to));
     }
 
     private static bool IsFree(BotOwner soldier) => !soldier.Memory.HaveEnemy && soldier.PatrollingData.Status != PatrolStatus.pause;
 
+    // unity gives up on long ways, the game's own waypoints get them there anyway
     private bool CanWalk(Vector3 from, Vector3 to) =>
-        NavMesh.SamplePosition(to, out var hit, 2f, -1) && NavMesh.CalculatePath(from, hit.position, -1, _path) && _path.status == NavMeshPathStatus.PathComplete;
+        NavMesh.SamplePosition(to, out var hit, 2f, -1) && (Vector3.Distance(from, to) > 100f || NavMesh.CalculatePath(from, hit.position, -1, _path) && _path.status == NavMeshPathStatus.PathComplete);
 
-    private static PatrolWay NewWay(string name)
+    private static PatrolWay NewWay(string name, params Vector3[] spots)
     {
         var way = new GameObject(name).AddComponent<PatrolWay>();
         way.PatrolType = PatrolType.patrolling;
         way._maxPersons = -1;
         way.Points ??= new Il2CppSystem.Collections.Generic.List<PatrolPoint>();
+        foreach (var at in spots)
+        {
+            var box = new GameObject("UN spot");
+            box.transform.SetParent(way.transform, false);
+            box.transform.position = at;
+            var point = box.AddComponent<PatrolPoint>();
+            point.PatrolPointType = PatrolPointType.stayPoint;
+            point.PatrolWay = way;
+            way.Points.Add(point);
+        }
         return way;
     }
 
 #if TESTING
+    internal void Quiet()
+    {
+        foreach (var squad in _squads.Values) squad.LastContact -= 200f;
+    }
+
     internal IEnumerable<string> Describe()
     {
         foreach (var squad in _squads.Values)
         {
             if (!squad.Seen) continue;
-            var target = squad.Leader ? squad.Leader.PatrollingData.CurPatrolPoint?.TargetPoint : null;
-            yield return $"squad of {squad.Members.Count} {(squad.Post != null ? "holds " + squad.Post.Zone.Id : $"{(IsAlive(squad.Prey) ? $"hunts #{squad.Prey.Id} {Vector3.Distance(squad.Prey.Position, squad.Members[0].Position):0}m" : "roams")}, leader #{(squad.Leader ? squad.Leader.Id : 0)} to {(target ? target.name + " " + target.position + $" {Vector3.Distance(target.position, squad.Leader.Position):0}m" : "-")} on {(squad.Way ? squad.Way.name : "-")} visited {squad.Visited}/{squad.Stops}")}: "
-                + string.Join(", ", squad.Members.FindAll(m => m && !m.IsDead).ConvertAll(m => $"#{m.Id}{(m.Boss.IamBoss ? " leads" : m.BotFollower.HaveBoss ? " follows" : "")} {m.PatrollingData.Status} {(m.Mover.IsMoving ? "moving" : "still")}{(squad.Post != null ? $" {Vector3.Distance(m.Position, CenterOf(squad.Post.Zone)):0}m from post" : squad.Leader ? $" {Vector3.Distance(m.Position, squad.Leader.Position):0}m" : "")}"));
+            string does = squad.Post != null ? "holds " + squad.Post.Zone.Id
+                : IsAlive(squad.Prey) ? $"hunts #{squad.Prey.Id} {Vector3.Distance(squad.Prey.Position, squad.Members[0].Position):0}m"
+                : squad.Place is { } place ? $"{(squad.Leaving ? "leaves" : squad.Role == UnRoles.Qrf ? "holds" : squad.Reached ? "helps" : "goes to help")} at {place} {Vector3.Distance(place, squad.Members[0].Position):0}m"
+                : $"walks {squad.Route?.Kind} to {squad.At} at {squad.Aim} {Vector3.Distance(squad.Aim, squad.Members[0].Position):0}m, moves on {(squad.MoveOnAt < 0f ? "-" : $"in {squad.MoveOnAt - Time.time:0}s")}, lately [{string.Join(' ', squad.Lately)}]";
+            yield return $"{squad.Role} squad of {squad.Members.Count} {does}, contact {Time.time - squad.LastContact:0}s ago: "
+                + string.Join(", ", squad.Members.FindAll(m => m && !m.IsDead).ConvertAll(m => $"#{m.Id}{(m.Boss.IamBoss ? " leads" : m.BotFollower.HaveBoss ? " follows" : "")} {m.PatrollingData.Status} {(m.Mover.IsMoving ? "moving" : "still")}{(_guards.TryGetValue(m.Pointer, out var g) && g.Spot != null ? $" spot {squad.Post.Spots.IndexOf(g.Spot)} {Vector3.Distance(m.Position, g.Spot.At):0}m" : squad.Leader ? $" {Vector3.Distance(m.Position, squad.Leader.Position):0}m" : "")}"));
         }
     }
 #endif

@@ -185,3 +185,19 @@ internal sealed class HitPatch : ModulePatch
         catch (System.Exception e) { Plugin.Logger.LogError($"Hit check failed: {e}"); }
     }
 }
+
+// runs once the player has the container open in front of him
+internal sealed class UnLootPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(Player), nameof(Player.TryInteractionCallback));
+
+    [PatchPostfix]
+    private static void Postfix(Player __instance, LootableContainer container)
+    {
+        try
+        {
+            if (container && __instance.IsYourPlayer && UnContainersPatch.IsOurs(container)) UnTicker.Raid?.OnLoot(container);
+        }
+        catch (System.Exception e) { Plugin.Logger.LogError($"UN container check failed: {e}"); }
+    }
+}

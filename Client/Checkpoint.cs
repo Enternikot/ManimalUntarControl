@@ -4,7 +4,7 @@ using UnityEngine;
 namespace UntarControl.Client;
 
 // live's routine at a post: walk in, a soldier comes over and checks you, then you may pass
-internal sealed class Checkpoint(Player me)
+internal sealed class Checkpoint(Player me, Radio radio)
 {
     private const float CheckTime = 8f, ClearedFor = 300f, StandStill = 0.4f, Close = 4f, CloseEnough = 15f;
 
@@ -29,7 +29,7 @@ internal sealed class Checkpoint(Player me)
         _closest = float.MaxValue;
         soldier.PatrollingData?.Pause();
         Wave(now);
-        Radio.Say(soldier.GetPlayer, UnLine.CheckpointApproach);
+        radio.Order(soldier.GetPlayer, UnLine.CheckpointApproach);
         if (!waiting) Radio.Show("UN checkpoint. Walk, keep your weapon down, and stand still when a soldier comes to check you.");
     }
 
@@ -79,7 +79,7 @@ internal sealed class Checkpoint(Player me)
         else if (_checkingSince < 0f) _checkingSince = now;
         else if (now - _checkingSince > CheckTime)
         {
-            Radio.Say(_soldier.GetPlayer, UnLine.Compliance);
+            radio.Order(_soldier.GetPlayer, UnLine.Compliance);
             Clear(now, "UNTAR has checked you. You may pass, no running.");
             End(now);
         }

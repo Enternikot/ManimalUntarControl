@@ -39,4 +39,17 @@ internal sealed class ProbePatch : ModulePatch
             Plugin.Logger.LogInfo($"[probe] stored {string.Join(" ", p.GetType().GetProperties().Select(q => q.Name + "=" + q.GetValue(p)))}");
     }
 }
+
+// where the shells really come down
+internal sealed class ShellProbe : ModulePatch
+{
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ArtilleryShellingControllerServer), "ArtilleryProjectileExplosionEvent");
+
+    [PatchPrefix]
+    private static void Prefix(CommonAssets.Scripts.ArtilleryShelling.ArtilleryProjectileServer serverProjectile)
+    {
+        var at = serverProjectile.currentPosition;
+        Plugin.Logger.LogInfo($"[test] shell at {at}, {UnityEngine.Vector3.Distance(at, Singleton<GameWorld>.Instance.MainPlayer.Position):0} m from me");
+    }
+}
 #endif

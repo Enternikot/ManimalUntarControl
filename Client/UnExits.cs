@@ -66,21 +66,6 @@ internal sealed class UnExits
     internal string Describe() => string.Join(", ", System.Linq.Enumerable.Select(_exits, e => $"{e.Settings.Name}={e.Status}"));
 #endif
 
-    internal bool TryFindIn(Zone zone, Vector3 center, out Vector3 at)
-    {
-        at = default;
-        float distance = float.MaxValue;
-        foreach (var exit in _exits)
-        {
-            if (!exit) continue;
-            var position = exit.transform.position;
-            float d = Vector3.Distance(position, center);
-            if (d >= distance || !zone.Contains(position, 5f, 5f)) continue;
-            (at, distance) = (position, d);
-        }
-        return distance < float.MaxValue;
-    }
-
     internal bool IsWaiting(Player player) => Around(player);
 
     internal ExfiltrationPoint Around(Player player)

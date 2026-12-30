@@ -52,6 +52,7 @@ public sealed class ContainerFile
 // the backport puts its own objects in just before, some of the ones copied are its
 internal sealed class UnContainersPatch : ModulePatch
 {
+    private const string Name = "UN_";
     private static readonly Dictionary<string, Material> _painted = [];
     private static readonly Dictionary<string, Mesh> _stencils = [];
 
@@ -59,6 +60,8 @@ internal sealed class UnContainersPatch : ModulePatch
 
     [PatchPrefix, HarmonyPriority(Priority.Last)]
     private static void Prefix() => Plugin.Try("UN containers", Place);
+
+    internal static bool IsOurs(LootableContainer box) => box.transform.parent && box.transform.parent.name.StartsWith(Name, StringComparison.Ordinal);
 
     private static void Place()
     {
@@ -130,7 +133,7 @@ internal sealed class UnContainersPatch : ModulePatch
     {
         var type = file.Types[kind];
         var body = UnityEngine.Object.Instantiate(model.transform.parent.gameObject, parent);
-        body.name = "UN_" + kind;
+        body.name = Name + kind;
         body.SetActive(true);
         float At(int i) => spot[i].GetSingle();
         body.transform.SetPositionAndRotation(new Vector3(At(2), At(3), At(4)), new Quaternion(At(5), At(6), At(7), At(8)));

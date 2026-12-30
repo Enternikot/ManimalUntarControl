@@ -36,7 +36,9 @@ internal sealed partial class UnRaid
         if (string.IsNullOrEmpty(CommandFile) || !File.Exists(CommandFile)) return;
         var lines = File.ReadAllLines(CommandFile);
         File.Delete(CommandFile);
-        foreach (string line in lines) Run(line.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        foreach (string line in lines)
+            try { Run(line.Split(' ', StringSplitOptions.RemoveEmptyEntries)); }
+            catch (Exception e) { Log($"{line}: {e.Message}"); }
     }
 
     private bool _stay;
@@ -109,6 +111,21 @@ internal sealed partial class UnRaid
                 Face(bot);
                 _watched = bot;
                 break;
+            case "radio":
+                _radio.Report(Enum.Parse<UnLine>(a[1]));
+                break;
+            case "order":
+                _radio.Order(Find(a[1])?.Player, Enum.Parse<UnLine>(a[2]));
+                break;
+            case "loud":
+                Plugin.RadioLoudness.Value = float.Parse(a[1]);
+                break;
+            case "volume":
+                MonoBehaviourSingleton<BetterAudio>.Instance.Master.SetFloat("MasterVolume", float.Parse(a[1]));
+                break;
+            case "oldradio":
+                RadioMeter.Old = a[1] == "on";
+                break;
             case "face":
                 Face(Find(a[1]));
                 break;
@@ -155,6 +172,49 @@ internal sealed partial class UnRaid
             case "outlaws":
                 foreach (var p in _bots.Values.Where(b => b.Role is WildSpawnType.pmcUSEC or WildSpawnType.pmcBEAR or WildSpawnType.marksman or WildSpawnType.assault))
                     Log($"{p.Role} #{p.Player.Id} {Distance(p):0}m after me {p.Hostile}, enemy of {_bots.Values.Count(b => UnRoles.Contains(b.Role) && b.Group?.IsEnemy(p.Player.Cast<IPlayer>()) == true)} of {_bots.Values.Count(b => UnRoles.Contains(b.Role))} soldiers");
+                break;
+            case "airshot":
+                _signal = (Find(a[1]).Owner, Time.time + 3.5f, true);
+                _airShot = (_signal.Soldier, _signal.Until, false);
+                break;
+            case "shell":
+                // shell <seconds>: as if the player had just set off the mortar area
+                _shells.Add((Time.time + float.Parse(a[1]), MapZones.Load(_world.LocationId).Mortar[0], _me.Position));
+                break;
+            case "noradio":
+                Radio.Missing = a[1] == "on";
+                break;
+            case "static":
+                Plugin.RadioStatic.Value = float.Parse(a[1]);
+                break;
+            case "quiet":
+                // as if the last fight was 200 seconds ago
+                _duties.Quiet();
+                break;
+            case "team":
+                CallQrf(_qrfCalls.Min, a.Length > 1 ? Find(a[1])?.Player : _me, _me.Position);
+                break;
+            case "help":
+                _duties.CallHelp(_me.Position, null, null, Time.time);
+                break;
+            case "hostile":
+                _radio.ReportHostile();
+                break;
+            case "roll":
+                // the container rule n times over, without the consequences
+                int bad = 0, n2 = int.Parse(a[1]);
+                var box2 = Boxes()[0];
+                for (int k = 0; k < n2; k++)
+                {
+                    _opened.Clear();
+                    _standing = Standing.Neutral;
+                    OnLoot(box2);
+                    if (_standing == Standing.Enemy) bad++;
+                }
+                _standing = Standing.Neutral;
+                SetSquads(false);
+                OpenExits();
+                Log($"rolled {bad} of {n2}");
                 break;
             case "stay":
                 // for pictures: no exit takes me out
@@ -519,5 +579,40 @@ internal sealed partial class UnRaid
     private static string NameOf(WildSpawnType role) => role switch { UnRoles.Patrolman => "patrolman", UnRoles.Security => "security", UnRoles.Qrf => "qrf", UnRoles.Sniper => "sniper", _ => role.ToString() };
 
     private static void Log(string text) => Plugin.Logger.LogInfo("[test] " + text);
+}
+
+// what really reaches the ears while the radio talks: the whole mix, and just before it
+internal static class RadioMeter
+{
+    internal static bool Old;
+    private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<float> Block = new(1024);
+    private static double _sum, _before;
+    private static float _peak;
+    private static int _count, _quiet;
+    private static string _name;
+
+    internal static void Tick(AudioSource source)
+    {
+        AudioListener.GetOutputData(Block, 0);
+        double sum = 0;
+        float peak = 0f;
+        for (int i = 0; i < Block.Length; i++) { sum += Block[i] * Block[i]; peak = Mathf.Max(peak, Mathf.Abs(Block[i])); }
+        sum /= Block.Length;
+        if (source && source.isPlaying)
+        {
+            _name = source.clip.name;
+            _sum += sum;
+            _count++;
+            _peak = Mathf.Max(_peak, peak);
+            return;
+        }
+        if (_count > 0)
+        {
+            Plugin.Logger.LogInfo($"[meter] {_name} old {Old}: {10 * Math.Log10(_sum / _count + 1e-12):0.0} dB, peak {20 * Math.Log10(_peak + 1e-9):0.0}, without radio {10 * Math.Log10(_before / Math.Max(_quiet, 1) + 1e-12):0.0} dB, {_count} frames");
+            (_sum, _count, _peak, _before, _quiet) = (0, 0, 0f, 0, 0);
+        }
+        _before += sum;
+        _quiet++;
+    }
 }
 #endif

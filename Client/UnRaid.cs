@@ -20,7 +20,6 @@ internal sealed partial class UnRaid : IDisposable
         internal IntPtr Squad;
         internal BotsGroup Group;
         internal bool Hostile, Ours;
-        internal Vector3? Home;
     }
 
     internal const float TickTime = 0.25f;
@@ -39,17 +38,21 @@ internal sealed partial class UnRaid : IDisposable
     private readonly MapZones _zones;
     private readonly Checkpoint _checkpoint;
     private readonly Duties _duties;
-    private readonly List<(float At, Zone Zone)> _shells = [];
+    private readonly List<(float At, Zone Zone, Vector3 Target)> _shells = [];
+    private readonly HashSet<string> _opened = [];
     private readonly GlobalEventDispatcher.SoundDelegate _onSound;
     private readonly float _started = Time.time;
 
     private Standing _standing;
     private bool _unjustified;
-    private float _nextTick, _verdictAt, _nextQrf, _lastShot = -100f, _lastFight = -100f, _nearSince = -1f, _forgivingUntil;
-    private bool _zonesChecked;
+    private float _nextTick, _verdictAt, _nextQrf, _lastFight = -100f, _postSince, _stillSince, _sprintSince = -1f, _forgivingUntil;
+    private bool _zonesChecked, _shotFired;
+    private (BotOwner Soldier, float Until, bool Down) _airShot;
     private BotOwner _stopped;
     private bool _crowded;
     private (BotOwner Soldier, float Until, bool Shown) _signal;
+    private Player _warner;
+    private float _distractedAt = -100f;
     private Vector3 _wasAt;
     private float _wasThen, _cameCloser, _nextPassing;
     private const string ExitCheck = "Exit check";
@@ -64,8 +67,8 @@ internal sealed partial class UnRaid : IDisposable
         _exits = new UnExits(world);
         _qrfCalls = qrfCalls;
         _zones = MapZones.Load(world.LocationId);
-        _checkpoint = new Checkpoint(me);
-        _duties = new Duties(_zones, _exits);
+        _checkpoint = new Checkpoint(me, _radio);
+        _duties = new Duties(_zones, MapRoutes.Load(world.LocationId), _radio);
         _onSound = new Action<IPlayer, Vector3, float, AISoundType>(OnSound);
         Singleton<GlobalEventDispatcher>.Instance.add_OnSoundPlayed(_onSound);
     }
@@ -135,7 +138,7 @@ internal sealed partial class UnRaid : IDisposable
 
     private void OnSound(IPlayer person, Vector3 position, float power, AISoundType type)
     {
-        if (type != AISoundType.step && person != null && person.Pointer == _me.Pointer) _lastShot = Time.time;
+        if (type != AISoundType.step && person != null && person.Pointer == _me.Pointer) _shotFired = true;
     }
 
     // the hit itself makes the squad notice me, so look at who they were after just before it lands
@@ -148,26 +151,63 @@ internal sealed partial class UnRaid : IDisposable
 
     internal void OnHit(Player victim)
     {
-        if (!_bots.TryGetValue(victim.Pointer, out var bot) || !IsMe(victim.LastAggressor)) return;
+        if (!_bots.TryGetValue(victim.Pointer, out var bot)) return;
+        var attacker = victim.LastAggressor?.TryCast<Player>();
         if (UnRoles.Contains(bot.Role))
         {
-            BecomeEnemy("You attacked a UN soldier.");
+            if (attacker && !(attacker.IsAI && UnRoles.Contains(attacker.Profile.Info.Settings.Role))) _duties.CallHelp(victim.Position, attacker, bot.Group, Time.time);
+            if (IsMe(victim.LastAggressor)) BecomeEnemy("You attacked a UN soldier.");
+            return;
+        }
+        if (!IsMe(victim.LastAggressor)) return;
+        if (_zones.InCheckpoint(victim.Position) && !_judge.IsJustified(bot.Role, bot.Group, bot.Hostile))
+        {
+            BecomeEnemy("You attacked someone inside a UN checkpoint.");
             return;
         }
         _judge.Hit(bot.Group);
         if (KillJudge.IsUntarsEnemy(bot.Role)) _lastFight = Time.time;
     }
 
+    // someone else's property: a soldier close by sees it, otherwise it comes down to luck
+    internal void OnLoot(LootableContainer box)
+    {
+        const float close = 30f;
+        if (_standing == Standing.Enemy) return;
+        foreach (var bot in _bots.Values)
+        {
+            if (!UnRoles.Contains(bot.Role) || !bot.Player || !bot.Player.HealthController.IsAlive || Vector3.Distance(bot.Player.Position, _me.Position) > close) continue;
+            Plugin.Logger.LogInfo($"Opened a UN container {Vector3.Distance(bot.Player.Position, _me.Position):0} m from a UN soldier.");
+            _radio.ReportHostile();
+            BecomeEnemy("A UN soldier caught you opening a UN container.");
+            return;
+        }
+        if (!_opened.Add(box.Id)) return;
+        var perks = Perk.Of(_me.Profile);
+        float chance = Plugin.LootRisk.Value * (perks.Contains(Perk.Lucky) ? 0.5f : perks.Contains(Perk.Unlucky) ? 2f : 1f);
+        bool noticed = UnityEngine.Random.Range(0f, 100f) < chance;
+        Plugin.Logger.LogInfo($"Opened a UN container with no soldier around, {chance:0} % risk: {(noticed ? "noticed" : "unnoticed")}.");
+        if (!noticed)
+        {
+            Radio.Show("Nobody noticed you opening the UN container.");
+            return;
+        }
+        _radio.ReportHostile();
+        BecomeEnemy("UNTAR found out that you opened one of its containers.");
+    }
+
     internal void Tick()
     {
         float now = Time.time;
-        if (now < _nextTick || !_me || !_me.HealthController.IsAlive) return;
+        if (!_me || !_me.HealthController.IsAlive) return;
+        Part("radio", () => _radio.Tick(now));
+        Part("Warning shot", () => FireInTheAir(now));
+        if (now < _nextTick) return;
         _nextTick = now + TickTime;
 
         Look(now);
         Part("outlaws", MarkOutlaws);
         Part("UN duties", () => _duties.Tick(OnDuty(), now));
-        if (OtherMods.HasSain) Part("UN snipers", () => HoldSnipers(now));
         Part("reaction force", () => Avenge(now));
 #if TESTING
         Part("Test", () => Test(now));
@@ -180,6 +220,7 @@ internal sealed partial class UnRaid : IDisposable
             NoticeOwnHostility(now);
             if (_standing == Standing.Neutral && Plugin.Warnings.Value) Part("Warnings", () => Warn(now));
         }
+        _shotFired = false;
         Part(ExitCheck, () => HoldExit(now));
         if (_standing != Standing.Neutral) _exits.Hold();
         if (_standing != Standing.Neutral)
@@ -192,20 +233,10 @@ internal sealed partial class UnRaid : IDisposable
         if (_standing == Standing.Enemy) SendQrf(now);
     }
 
-    private void HoldSnipers(float now)
-    {
-        foreach (var bot in _bots.Values)
-        {
-            if (bot.Role != UnRoles.Sniper || !bot.Owner || bot.Owner.IsDead || bot.Owner.BotState != EBotState.Active) continue;
-            Duties.KeepNear(bot.Owner, bot.Home ??= bot.Owner.Position, now);
-            _duties.Resume(bot.Owner, now);
-        }
-    }
-
     private IEnumerable<(BotOwner, WildSpawnType)> OnDuty()
     {
         foreach (var bot in _bots.Values)
-            if (bot.Owner && (bot.Role == UnRoles.Qrf || Plugin.Duties.Value && bot.Role is UnRoles.Security or UnRoles.Patrolman)) yield return (bot.Owner, bot.Role);
+            if (bot.Owner && (bot.Role == UnRoles.Qrf || Plugin.Duties.Value && bot.Role is UnRoles.Security or UnRoles.Patrolman or UnRoles.Sniper)) yield return (bot.Owner, bot.Role);
     }
 
     private void Look(float now)
@@ -242,8 +273,10 @@ internal sealed partial class UnRaid : IDisposable
         foreach (var id in gone)
         {
             _bots.Remove(id, out var bot);
-            if (bot.Player && UnRoles.Contains(bot.Role)) Remember(bot.Player.LastAggressor);
-            if (bot.Player && !bot.Player.HealthController.IsAlive && IsMe(bot.Player.LastAggressor)) OnKill(bot, now);
+            // a reaction team can also just leave
+            if (!bot.Player || bot.Player.HealthController.IsAlive) continue;
+            if (UnRoles.Contains(bot.Role)) Remember(bot.Player.LastAggressor);
+            if (IsMe(bot.Player.LastAggressor)) OnKill(bot, now);
         }
     }
 
@@ -312,8 +345,8 @@ internal sealed partial class UnRaid : IDisposable
         _unjustified |= !justified;
         bool first = _standing == Standing.Neutral;
         _standing = Standing.Investigated;
-        _verdictAt = Math.Max(_verdictAt, now + UnityEngine.Random.Range(Plugin.InvestigationMin.Value, Math.Max(Plugin.InvestigationMin.Value, Plugin.InvestigationMax.Value)));
-        _radio.Play(first ? UnLine.CheckStart : UnLine.CheckMore);
+        _verdictAt = Math.Max(_verdictAt, now + Plugin.KillCheck.Value);
+        _radio.Report(first ? UnLine.CheckStart : UnLine.CheckMore);
         Radio.Show(first ? "UNTAR is investigating your kill. Until they finish you count as hostile." : "UNTAR is adding another kill to its investigation.", true);
         SetSquads(true);
         _exits.Set(true);
@@ -324,14 +357,14 @@ internal sealed partial class UnRaid : IDisposable
     {
         if (!justified)
         {
-            _radio.Play(UnLine.CheckRejected);
+            _radio.Report(UnLine.CheckRejected);
             BecomeEnemy("UNTAR saw you kill someone who was no threat to you.");
             return;
         }
         _forgivingUntil = Time.time + 5f;
         // an older kill may still be under investigation, this one just doesnt add to it
         if (_standing != Standing.Neutral) return;
-        _radio.Play(UnLine.CheckConfirmed);
+        _radio.Report(UnLine.CheckConfirmed);
         Radio.Show("UNTAR saw it. The kill was justified.");
     }
 
@@ -357,7 +390,7 @@ internal sealed partial class UnRaid : IDisposable
     {
         if (_unjustified)
         {
-            _radio.Play(UnLine.CheckRejected);
+            _radio.Report(UnLine.CheckRejected);
             BecomeEnemy("UNTAR found your kill was not self-defense.");
             return;
         }
@@ -365,7 +398,7 @@ internal sealed partial class UnRaid : IDisposable
         _forgivingUntil = Time.time + 5f;
         SetSquads(false);
         OpenExits();
-        _radio.Play(UnLine.CheckConfirmed);
+        _radio.Report(UnLine.CheckConfirmed);
         Radio.Show("UNTAR has cleared you. The kill was justified.");
         Plugin.Logger.LogInfo("Investigation over: cleared.");
     }
@@ -382,6 +415,7 @@ internal sealed partial class UnRaid : IDisposable
         SetSquads(true);
         Point();
         _exits.Set(true);
+        if (_zones.InCheckpoint(_me.Position)) _duties.CallHelp(_me.Position, _me, null, Time.time);
         Radio.Show(why + " You are hostile to UNTAR for the rest of this raid, and its exits are closed to you.", true);
         Plugin.Logger.LogInfo($"Hostile to UNTAR: {why}");
     }
@@ -468,11 +502,11 @@ internal sealed partial class UnRaid : IDisposable
         CallQrf(_qrfCalls.Min, _me);
     }
 
-    private void CallQrf(string call, Player prey)
+    private void CallQrf(string call, Player prey, Vector3? place = null)
     {
         if (!_qrfCalls.Remove(call)) return;
         Plugin.Logger.LogInfo($"Calling a reaction team: {call}");
-        if (prey != _me || _standing == Standing.Enemy) _duties.SendNextAfter(prey, Time.time);
+        _duties.SendNextAfter(prey != _me || _standing == Standing.Enemy ? prey : null, place, Time.time);
         Singleton<GlobalEventDispatcher>.Instance.AnyEvent(call);
     }
 
@@ -497,7 +531,7 @@ internal sealed partial class UnRaid : IDisposable
             }
             _zones.Sealed.RemoveAt(i);
             if (_standing == Standing.Enemy) continue;
-            if (_radio.IsEquipped()) _radio.Play(UnLine.CheckRejected);
+            _radio.ReportHostile();
             BecomeEnemy("You entered a sealed UN area.");
         }
 
@@ -506,7 +540,7 @@ internal sealed partial class UnRaid : IDisposable
             var zone = _zones.Reaction[i];
             if (!zone.Contains(at)) continue;
             _zones.Reaction.RemoveAt(i);
-            CallQrf(zone.Call, _me);
+            CallQrf(zone.Call, _me, new Vector3(zone.Center[0], zone.Center[1], zone.Center[2]));
         }
 
         for (int i = _zones.Mortar.Count - 1; i >= 0; i--)
@@ -514,49 +548,81 @@ internal sealed partial class UnRaid : IDisposable
             var zone = _zones.Mortar[i];
             if (!zone.Contains(at)) continue;
             _zones.Mortar.RemoveAt(i);
-            if (Plugin.Mortars.Value && UnityEngine.Random.Range(0f, 100f) < zone.Chance) _shells.Add((now + UnityEngine.Random.Range(zone.Delay[0], zone.Delay[1]), zone));
+            if (Plugin.Mortars.Value && UnityEngine.Random.Range(0f, 100f) < zone.Chance) _shells.Add((now + UnityEngine.Random.Range(zone.Delay[0], zone.Delay[1]), zone, _me.Position));
         }
 
         for (int i = _shells.Count - 1; i >= 0; i--)
         {
             if (now < _shells[i].At) continue;
-            var zone = _shells[i].Zone;
+            var (_, zone, target) = _shells[i];
             _shells.RemoveAt(i);
-            Plugin.Logger.LogInfo($"Mortars on {zone.Id}.");
-            _world.ServerShellingController?.StartShellingPosition(new Vector3(zone.Center[0], zone.Center[1], zone.Center[2]));
+            // they don't shell their own
+            foreach (var bot in _bots.Values)
+            {
+                if (!UnRoles.Contains(bot.Role) || !bot.Player || !zone.Contains(bot.Player.Position, 0f, 5f)) continue;
+                zone = null;
+                break;
+            }
+            Plugin.Logger.LogInfo(zone == null ? "No mortars, a UN soldier is in the area." : $"Mortars on {zone.Id}, {Vector3.Distance(target, _me.Position):0} m from the player.");
+            if (zone != null) _world.ServerShellingController?.StartShellingPosition(target);
         }
     }
 
     private void Warn(float now)
     {
-        var soldier = FindNearest(40f, out float distance);
+        var soldier = FindNearest(50f, out float distance);
+        // whoever is in a fight has other things to do
+        if (soldier?.Owner && soldier.Owner.Memory.HaveEnemy) (soldier, _distractedAt) = (null, now);
         var guard = soldier?.Player;
         bool atPost = soldier?.Role == UnRoles.Security && (_zones.Checkpoints.Count > 0 ? _zones.InCheckpoint(_me.Position) : distance < 20f);
         bool fighting = now - _lastFight < FightMemory;
         bool aiming = !fighting && _me.HandsController && _me.HandsController.IsAiming;
         // at a post nobody raises a gun, elsewhere only the one looking down the barrel minds
         var target = !aiming ? null : atPost ? guard : AimedAt(40f);
+        bool radio = _radio.IsEquipped();
 
-        if (atPost && !fighting && distance < 30f && Plugin.Inspections.Value) _checkpoint.Begin(soldier.Owner, now);
+        if (atPost && radio && !fighting && distance < 30f && Plugin.Inspections.Value) _checkpoint.Begin(soldier.Owner, now);
 
-        if (atPost && distance < 10f && !_checkpoint.Busy && !_checkpoint.Cleared && !_exits.IsWaiting(_me)) _nearSince = _nearSince < 0f ? now : _nearSince;
-        else _nearSince = -1f;
+        var step = _me.Position - _wasAt;
+        step.y = 0f;
+        if (step.magnitude > 0.3f * (now - _wasThen)) _stillSince = now;
+        // waiting for the soldier or for the exit is not loitering
+        if (!atPost || fighting || _checkpoint.Busy || _exits.IsWaiting(_me) || now - _wasThen > 2f) _postSince = _stillSince = now;
+        // the guard comes right up to the player for a check, and standing there afterwards isn't crowding him
+        if (_checkpoint.Busy) _cameCloser = 0f;
 
-        Judge(Offence.Shooting, guard && !fighting && now - _lastShot < 0.5f, guard, UnLine.CeaseFire, "Cease fire! You are shooting near UN soldiers.", now);
-        Judge(Offence.Aiming, target, target, UnLine.StopAiming, atPost ? "Lower your weapon. No aiming at a UN checkpoint." : "Stop aiming at UN soldiers.", now);
-        Judge(Offence.Running, atPost && !fighting && _me.IsSprintEnabled, guard, UnLine.NoRunning, "No running at a UN checkpoint.", now);
+        bool sprinting = atPost && !fighting && _me.IsSprintEnabled;
+        if (!sprinting) _sprintSince = -1f;
+        else if (_sprintSince < 0f)
+        {
+            _sprintSince = now;
+            if (!radio) _radio.Order(guard, UnLine.SlowDown);
+        }
+        bool ran = sprinting && now - _sprintSince >= 0.5f;
+        if (ran && !radio)
+        {
+            _radio.Order(guard, UnLine.CheckpointBreach);
+            BecomeEnemy("You ran through a UN checkpoint without a UN radio.");
+            return;
+        }
+
+        Judge(Offence.Shooting, guard && !fighting && _shotFired, guard, UnLine.CeaseFire, UnLine.CeaseFire, "Cease fire! You are shooting near UN soldiers.", now);
+        Judge(Offence.Aiming, target, target, UnLine.StopAiming, UnLine.StopAiming, atPost ? "Lower your weapon. No aiming at a UN checkpoint." : "Stop aiming at UN soldiers.", now);
+        Judge(Offence.NoRadio, atPost && !fighting && !radio, guard, UnLine.Unauthorized, UnLine.LeaveArea, "You have no UN radio on you. Leave the checkpoint.", now);
+        Judge(Offence.Running, ran, guard, UnLine.NoRunning, UnLine.NoRunning, "No running at a UN checkpoint.", now);
         // a wider way out than in, or standing on the edge would warn over and over
-        bool close = guard && !atPost && !fighting && !_checkpoint.Busy && distance < (_crowded ? 10f : 7f);
+        float room = soldier?.Role == UnRoles.Security ? 3f : 10f;
+        bool close = guard && !fighting && !_checkpoint.Busy && !_exits.IsWaiting(_me) && distance < (_crowded ? room * 1.3f : room);
         bool crowding = _crowded = CameCloser(guard, now) && close;
         // the patrol came to the player. they say it once and walk on by
-        if (close && !crowding && _standing == Standing.Neutral && now > _nextPassing)
+        if (close && !crowding && !atPost && _standing == Standing.Neutral && now > _nextPassing)
         {
-            Radio.Say(guard, UnLine.BackOff);
+            _radio.Order(guard, UnLine.BackOff);
             _nextPassing = now + 60f;
         }
         (_wasAt, _wasThen) = (_me.Position, now);
-        Judge(Offence.TooClose, crowding, guard, UnLine.BackOff, "Back off. You are too close to a UN patrol.", now);
-        Judge(Offence.Lingering, _nearSince >= 0f && now - _nearSince > 45f, guard, UnLine.LeaveArea, "Move along. Do not linger at a UN checkpoint.", now);
+        Judge(Offence.TooClose, crowding, guard, UnLine.BackOff, UnLine.BackOff, "Back off. You are too close to a UN soldier.", now);
+        Judge(Offence.Lingering, atPost && radio && (now - _stillSince > 15f || now - _postSince > 60f), guard, UnLine.GoForward, UnLine.GoForward, "Move along. Do not linger at a UN checkpoint.", now);
 
         bool signals = now < _signal.Until && _signal.Soldier && !_signal.Soldier.IsDead;
         if (signals && !_signal.Shown && Gestures.Faces(_signal.Soldier, _me))
@@ -564,7 +630,7 @@ internal sealed partial class UnRaid : IDisposable
             Gestures.Show(_signal.Soldier, Gestures.Stop);
             _signal.Shown = true;
         }
-        Watch(_standing != Standing.Neutral ? null : crowding ? soldier.Owner : signals && !_checkpoint.IsChecking(_signal.Soldier) ? _signal.Soldier : null);
+        Watch(_standing != Standing.Neutral ? null : signals && !_checkpoint.IsChecking(_signal.Soldier) ? _signal.Soldier : crowding ? soldier.Owner : null);
     }
 
     // without a living guard at the post there is nobody to ask
@@ -629,30 +695,64 @@ internal sealed partial class UnRaid : IDisposable
         return best;
     }
 
-    private void Judge(Offence offence, bool active, Player guard, UnLine line, string text, float now)
+    private void Judge(Offence offence, bool active, Player guard, UnLine line, UnLine again, string text, float now)
     {
         if (_standing != Standing.Neutral) return;
         switch (_warnings.Check(offence, active, now))
         {
             case Warnings.Verdict.Warn:
+                _warner = guard;
                 Signal(guard, now);
-                Radio.Say(guard, line);
+                _radio.Order(guard, line);
                 Radio.Show(text, true);
                 break;
-            case Warnings.Verdict.Remind:
-                Signal(guard, now);
-                Radio.Say(guard, line);
+            case Warnings.Verdict.Repeat:
+                _radio.Order(guard, again);
+                break;
+            case Warnings.Verdict.WarningShot:
+                // both hands on the gun this time
+                Signal(guard, now, true);
+                _airShot = (_signal.Soldier, now + 3.5f, false);
+                _radio.Order(guard, UnLine.Warning);
                 Radio.Show("Last warning. " + text, true);
                 break;
+            case Warnings.Verdict.Obeyed:
+                // nobody is aimed at or too close any more, so it's up to the one who gave the order
+                // unless he only stopped looking because of a fight
+                if (now - _distractedAt > 3f) _radio.Order(_warner, UnLine.Compliance);
+                break;
             case Warnings.Verdict.Ignored:
-                Radio.Say(guard, UnLine.NonCompliance);
+                _radio.Order(guard, UnLine.NonCompliance);
                 BecomeEnemy("You ignored a UN soldier's warning.");
                 break;
         }
     }
 
+    // one round over the player's head, as soon as the barrel points well above everyone
+    private void FireInTheAir(float now)
+    {
+        var (soldier, until, down) = _airShot;
+        if (!soldier) return;
+        var gun = soldier.IsDead ? null : soldier.GetPlayer.HandsController?.TryCast<Player.FirearmController>();
+        if (down || !gun || now > until || soldier.Memory.HaveEnemy)
+        {
+            if (gun && down) gun.SetTriggerPressed(false);
+#if TESTING
+            Plugin.Logger.LogInfo($"[test] #{soldier.Id} warning shot {(down ? "fired" : $"not fired, gun {(bool)gun}, barrel {(gun ? gun.WeaponDirection.ToString() : "-")}")}");
+#endif
+            _airShot = default;
+            return;
+        }
+        var way = _me.Position - soldier.Position;
+        way.y = 0f;
+        soldier.Steering.LookToPoint(soldier.Position + way.normalized * 5f + Vector3.up * 10f);
+        if (gun.WeaponDirection.y < 0.5f) return;
+        gun.SetTriggerPressed(true);
+        _airShot.Down = true;
+    }
+
     // he stops, turns to the player and raises a fist
-    private void Signal(Player guard, float now) => _signal = (guard ? guard.AIData?.BotOwner : null, now + 3.5f, false);
+    private void Signal(Player guard, float now, bool noHands = false) => _signal = (guard ? guard.AIData?.BotOwner : null, now + 3.5f, noHands);
 
     // how much of the way between them did the player walk himself. fades, or an old approach would count forever
     private bool CameCloser(Player guard, float now)
@@ -684,7 +784,7 @@ internal sealed partial class UnRaid : IDisposable
             // the leader's patrol code unpauses itself, his legs dont
             other.Mover.MovementPause(1f, false);
         }
-        soldier.Steering.LookToPoint(Chest(_me));
+        if (_airShot.Soldier != soldier) soldier.Steering.LookToPoint(Chest(_me));
     }
 
     private IEnumerable<BotOwner> SquadOf(BotOwner soldier)
@@ -695,14 +795,14 @@ internal sealed partial class UnRaid : IDisposable
             if (bot.Squad == squad && bot.Owner && !bot.Owner.IsDead) yield return bot.Owner;
     }
 
-    // security and patrols do the warning. a soldier behind a wall sees nothing
+    // a soldier behind a wall sees nothing
     private Tracked FindNearest(float reach, out float distance)
     {
         Tracked best = null;
         distance = reach;
         foreach (var bot in _bots.Values)
         {
-            if (bot.Role != UnRoles.Patrolman && bot.Role != UnRoles.Security) continue;
+            if (bot.Role == UnRoles.Qrf || !UnRoles.Contains(bot.Role)) continue;
             float d = Vector3.Distance(bot.Player.Position, _me.Position);
             if (d >= distance || Physics.Linecast(Chest(bot.Player), Chest(_me), LayersThatHide)) continue;
             best = bot;

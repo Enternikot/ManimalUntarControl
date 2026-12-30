@@ -15,7 +15,7 @@ public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
     internal static ConfigEntry<bool> Warnings, HostileSquadsAreFairGame, QrfHunts, Avengers, Inspections, Mortars, Witnesses, Duties;
-    internal static ConfigEntry<float> InvestigationMin, InvestigationMax, RadioVolume;
+    internal static ConfigEntry<float> KillCheck, RadioLoudness, RadioStatic, LootRisk;
 
     public override void Load()
     {
@@ -28,9 +28,10 @@ public sealed class Plugin : BasePlugin
         Mortars = Config.Bind("Rules", "Mortars on sealed ground", true, "Three areas on Customs, Woods and Shoreline can be shelled while you are in them, with live's own odds.");
         Duties = Config.Bind("Rules", "Security holds checkpoints, patrols roam", true, "Security squads keep to their checkpoint and patrol squads walk across the map. Off: both use the game's stock patrol paths around where they spawned.");
         Witnesses = Config.Bind("Rules", "UNTAR judges kills it saw at once", true, "A kill close to or in sight of a UN soldier gets its verdict over the radio right away, without an investigation.");
-        InvestigationMin = Config.Bind("Radio", "Shortest investigation in seconds", 12f, new ConfigDescription("Players report about 15 seconds on live.", new AcceptableValueRange<float>(5f, 120f)));
-        InvestigationMax = Config.Bind("Radio", "Longest investigation in seconds", 18f, new ConfigDescription("Players report about 15 seconds on live.", new AcceptableValueRange<float>(5f, 180f)));
-        RadioVolume = Config.Bind("Radio", "Volume", 0.6f, new ConfigDescription("Loudness of the radio voice.", new AcceptableValueRange<float>(0f, 1f)));
+        LootRisk = Config.Bind("Rules", "Risk of opening UN containers", 30f, new ConfigDescription("Chance in percent that UNTAR finds out when no soldier is near. Within 30 m of one it always does. Lucky halves it, Unlucky doubles it.", new AcceptableValueRange<float>(0f, 100f)));
+        KillCheck = Config.Bind("Radio", "Kill check in seconds", 25f, new ConfigDescription("How long UNTAR looks into a kill. 25 is live's.", new AcceptableValueRange<float>(5f, 180f)));
+        RadioStatic = Config.Bind("Radio", "Static", 0.2f, new ConfigDescription("Loudness of the hiss and crackle behind the radio voice. 0 turns it off, 1 is as loud as on live.", new AcceptableValueRange<float>(0f, 1f)));
+        RadioLoudness = Config.Bind("Radio", "Loudness", 1f, new ConfigDescription("Loudness of the radio voice. 2 is twice as strong as 1, 0 is silent.", new AcceptableValueRange<float>(0f, 2f)));
 
         Try("soldier names", UnRoles.AddNames);
         Try("soldier voices", () =>
@@ -50,6 +51,7 @@ public sealed class Plugin : BasePlugin
         Try("mode tag", () => new ModeTagPatch().Enable());
 #if TESTING
         Try("probe", () => new ProbePatch().Enable());
+        Try("shell probe", () => new ShellProbe().Enable());
         Try("menu test", () => { ClassInjector.RegisterTypeInIl2Cpp<MenuTest>(); AddComponent<MenuTest>(); });
 #endif
         Try("the season's closed flea market", () => new FleaPatch().Enable());
@@ -76,6 +78,7 @@ public sealed class Plugin : BasePlugin
             new RaidStartPatch().Enable();
             new HitPatch().Enable();
             new ExitPatch().Enable();
+            new UnLootPatch().Enable();
         });
         foreach (var patch in PerkPatches.All()) Try("modifier " + patch.GetType().Name, patch.Enable);
     }
