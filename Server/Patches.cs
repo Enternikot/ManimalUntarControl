@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Callbacks;
 using SPTarkov.Server.Core.Controllers;
+using SPTarkov.Server.Core.Extensions;
 using SPTarkov.Server.Core.Helpers.Profile;
 using SPTarkov.Server.Core.Helpers.Quest;
 using SPTarkov.Server.Core.Models.Common;
@@ -14,6 +15,7 @@ using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Game;
 using SPTarkov.Server.Core.Models.Eft.Location;
+using SPTarkov.Server.Core.Models.Eft.Match;
 using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Eft.Launcher;
 using SPTarkov.Server.Core.Models.Enums;
@@ -176,6 +178,34 @@ internal sealed class RaidEndPatch : AbstractPatch
 
     [PatchPostfix]
     private static void Postfix(MongoId sessionId) => SeasonPatches.Restarts.StartOver(sessionId);
+}
+
+// the server takes the found in raid status off everything after a death, in two places. what was in an Epsilon X gets it back
+[IgnoreAutoPatch]
+internal sealed class EpsilonPatch : AbstractPatch
+{
+    private static readonly MongoId EpsilonX = new("6ae8889b37e592dba70fb8c3");
+
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(LocationLifecycleService), "HandlePostRaidPmc");
+
+    [PatchPrefix]
+    private static void Prefix(EndLocalRaidRequestData request, out HashSet<MongoId> __state)
+    {
+        __state = [];
+        var items = request?.Results?.Profile?.Inventory?.Items;
+        var box = items?.Find(item => item.SlotId == "SecuredContainer" && item.Template == EpsilonX);
+        if (box == null) return;
+        foreach (var item in items.GetItemWithChildren(box.Id))
+            if (item.Upd?.SpawnedInSession == true) __state.Add(item.Id);
+    }
+
+    [PatchPostfix]
+    private static void Postfix(SptProfile fullServerProfile, HashSet<MongoId> __state)
+    {
+        if (__state.Count == 0) return;
+        foreach (var item in fullServerProfile.CharacterData.PmcData.Inventory.Items)
+            if (item.Upd != null && __state.Contains(item.Id)) item.Upd.SpawnedInSession = true;
+    }
 }
 
 // it calls itself for skills that learn from another one: those points carry the bonus already, but a blocked skill gets none.

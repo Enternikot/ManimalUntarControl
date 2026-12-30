@@ -75,7 +75,7 @@ public sealed class Loader(ISptLogger<Loader> log, ModData data, Season season, 
         {
             new MapListPatch(), new RaidMapPatch(), new SquadChancePatch(), new CarPatch(), new QuestListPatch(),
             new RequestPatch(), new ModePatch(), new CardPatch(), new LauncherListPatch(), new NamePatch(),
-            new ReservedNamePatch(), new CreationPatch(), new LoginPatch(), new RaidEndPatch(),
+            new ReservedNamePatch(), new CreationPatch(), new LoginPatch(), new RaidEndPatch(), new EpsilonPatch(),
             new ServicesPatch(), new BarterPatch(), new InsurancePricePatch(), new InsurancePayPatch(), new HideoutPatch(), new SkillGainPatch()
         })
             patch.Enable();
