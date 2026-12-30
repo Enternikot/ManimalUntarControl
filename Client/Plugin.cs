@@ -39,6 +39,7 @@ public sealed class Plugin : BasePlugin
                 EFT.InGameBundles._phrasesPaths["Untar_" + i] = $"assets/content/audio/phrases/untar_{i}_voice.bundle";
         });
         IL2CPPChainloader.Instance.Finished += () => Try("soldier types", () => { UnRoles.AddSettings(); UnRoles.Verify(Log); });
+        IL2CPPChainloader.Instance.Finished += () => Try("other bot mods", OtherMods.Find);
 
         Try("role groups", () => new RoleGroupPatch().Enable());
         Try("soldier brains", () => new BrainPatch().Enable());

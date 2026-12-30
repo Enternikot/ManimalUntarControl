@@ -10,7 +10,8 @@ import sys
 game = pathlib.Path(sys.argv[1])
 here = pathlib.Path(__file__).resolve().parent.parent
 running = subprocess.run(['tasklist', '/fo', 'csv'], capture_output=True, text=True).stdout.lower()
-busy = [n for n in ('escapefromtarkov.exe', 'spt.server.exe', 'spt.launcher.exe') if n in running]
+# the launcher only cares about profiles
+busy = [n for n in ('escapefromtarkov.exe', 'spt.server.exe', *(['spt.launcher.exe'] if len(sys.argv) > 2 else [])) if n in running]
 if busy:
     sys.exit(f'close these first: {busy}')
 

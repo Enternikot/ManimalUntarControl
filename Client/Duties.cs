@@ -43,6 +43,7 @@ internal sealed class Duties(MapZones zones, UnExits exits)
 
     private readonly Dictionary<IntPtr, Squad> _squads = [];
     private readonly HashSet<IntPtr> _posted = [];
+    private readonly Dictionary<IntPtr, float> _fought = [];
     private readonly List<Post> _posts = [];
     private readonly List<PatrolWay> _areas = [];
     private readonly NavMeshPath _path = new();
@@ -74,6 +75,7 @@ internal sealed class Duties(MapZones zones, UnExits exits)
             squad.Members.Clear();
             squad.Seen = false;
         }
+        OtherMods.Expected.Clear();
         foreach (var (owner, role) in soldiers)
         {
             if (!owner || owner.IsDead || owner.BotState != EBotState.Active || owner.PatrollingData?.PointChooser == null || owner.BotsGroup == null) continue;
@@ -83,11 +85,14 @@ internal sealed class Duties(MapZones zones, UnExits exits)
             // a team on the hunt knows where to go, it doesn't sit in cover for someone it lost sight of
             if (IsAlive(squad.Prey))
             {
-                DropLost(owner, now, 10f, 0f);
+                // SAIN searches for him instead of sitting there, so close by that is left to it
+                if (OtherMods.HasSain) OtherMods.Expected.Add(owner.Pointer);
+                DropLost(owner, now, 10f, OtherMods.HasSain ? OtherMods.NotYet : 0f);
                 DropNoise(owner, now);
             }
             else DropLost(owner, now, 20f, 150f);
             DropErrand(owner);
+            if (OtherMods.HasSain) Resume(owner, now);
             squad.Members.Add(owner);
             squad.Seen = true;
         }
@@ -103,16 +108,38 @@ internal sealed class Duties(MapZones zones, UnExits exits)
 
     // in a real fight word of an enemy can reach every squad on the map, and each one stood waiting for him for most of
     // a minute. someone far off they never laid eyes on is nobody to wait for
-    private static void DropLost(BotOwner soldier, float now, float unseenFor, float distance)
+    internal static void DropLost(BotOwner soldier, float now, float unseenFor, float distance)
     {
         var enemy = soldier.Memory.GoalEnemy;
-        if (enemy == null || enemy.IsVisible || soldier.Memory.IsUnderFire || now - enemy.TimeLastSeenReal < unseenFor) return;
+        if (enemy == null || enemy.IsVisible || soldier.Memory.IsUnderFire) return;
+        // the squad's last look at him keeps renewing with SAIN, a soldier's own doesnt
+        if (now - (OtherMods.HasSain ? enemy.PersonalLastSeenTime : enemy.TimeLastSeenReal) < unseenFor) return;
         if (Vector3.Distance(soldier.Position, enemy.CurrPosition) < distance) return;
         enemy.GroupInfo.EnemyLastSeenTimeSense = -9999f;
         soldier.Memory.GoalEnemy = null;
+        OtherMods.Forget(soldier, enemy.Person);
 #if TESTING
         Plugin.Logger.LogInfo($"[test] #{soldier.Id} drops #{enemy.Person.Id}, {Vector3.Distance(soldier.Position, enemy.CurrPosition):0}m, unseen {now - enemy.TimeLastSeenReal:0}s");
 #endif
+    }
+
+    // SAIN pauses a patrol to fight, and leaves it paused
+    internal void Resume(BotOwner soldier, float now)
+    {
+        if (soldier.Memory.HaveEnemy || OtherMods.IsFighting(soldier)) _fought[soldier.Pointer] = now;
+        else if (_fought.TryGetValue(soldier.Pointer, out float last) && now - last > 2f)
+        {
+            _fought.Remove(soldier.Pointer);
+            soldier.PatrollingData.Unpause();
+        }
+    }
+
+    // SAIN goes looking for an enemy it lost, however far that is. a man with a post turns back
+    internal static void KeepNear(BotOwner soldier, Vector3 home, float now)
+    {
+        if (Vector3.Distance(soldier.Position, home) < 50f) return;
+        OtherMods.Expected.Add(soldier.Pointer);
+        DropLost(soldier, now, 20f, OtherMods.NotYet);
     }
 
     // a noise can hold a whole team up for the better part of a minute
@@ -282,6 +309,7 @@ internal sealed class Duties(MapZones zones, UnExits exits)
     {
         foreach (var soldier in squad.Members)
         {
+            if (OtherMods.HasSain) KeepNear(soldier, CenterOf(squad.Post.Zone), now);
             // guards dont wander off to loot crates
             var loot = soldier.PatrollingData.LootData;
             if (loot.CachedLootPoint != null) loot.DropCachedPoint(PatrolLootPointsData.EAIDropLootPointCause.Period);

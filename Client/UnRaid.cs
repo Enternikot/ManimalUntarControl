@@ -19,7 +19,8 @@ internal sealed partial class UnRaid : IDisposable
         internal WildSpawnType Role;
         internal IntPtr Squad;
         internal BotsGroup Group;
-        internal bool Hostile;
+        internal bool Hostile, Ours;
+        internal Vector3? Home;
     }
 
     internal const float TickTime = 0.25f;
@@ -166,6 +167,7 @@ internal sealed partial class UnRaid : IDisposable
         Look(now);
         Part("outlaws", MarkOutlaws);
         Part("UN duties", () => _duties.Tick(OnDuty(), now));
+        if (OtherMods.HasSain) Part("UN snipers", () => HoldSnipers(now));
         Part("reaction force", () => Avenge(now));
 #if TESTING
         Part("Test", () => Test(now));
@@ -188,6 +190,16 @@ internal sealed partial class UnRaid : IDisposable
         }
         Part("Inspection", () => _checkpoint.Tick(now));
         if (_standing == Standing.Enemy) SendQrf(now);
+    }
+
+    private void HoldSnipers(float now)
+    {
+        foreach (var bot in _bots.Values)
+        {
+            if (bot.Role != UnRoles.Sniper || !bot.Owner || bot.Owner.IsDead || bot.Owner.BotState != EBotState.Active) continue;
+            Duties.KeepNear(bot.Owner, bot.Home ??= bot.Owner.Position, now);
+            _duties.Resume(bot.Owner, now);
+        }
     }
 
     private IEnumerable<(BotOwner, WildSpawnType)> OnDuty()
@@ -214,6 +226,7 @@ internal sealed partial class UnRaid : IDisposable
             if (UnRoles.Contains(bot.Role))
             {
                 _radio.LearnVoice(player.Speaker);
+                if (!bot.Ours) bot.Ours = OtherMods.KeepFromOrbit(owner);
                 continue;
             }
             bot.Hostile = bot.Group.IsEnemy(_me.Cast<IPlayer>());
@@ -364,10 +377,38 @@ internal sealed partial class UnRaid : IDisposable
         if (_standing == Standing.Enemy) return;
         _standing = Standing.Enemy;
         _nextQrf = Time.time + 30f;
+        // let go of the one who gave the warning first, or he turns his back on the player again
+        Watch(null);
         SetSquads(true);
+        Point();
         _exits.Set(true);
         Radio.Show(why + " You are hostile to UNTAR for the rest of this raid, and its exits are closed to you.", true);
         Plugin.Logger.LogInfo($"Hostile to UNTAR: {why}");
+    }
+
+    // an enemy is only a name to them until they happen to see him, so they walked on with him right next to them.
+    // one soldier with the player in the open is enough for his whole squad
+    private void Point()
+    {
+        const float inSight = 80f;
+        var me = _me.Cast<IPlayer>();
+        var near = new List<Tracked>();
+        var told = new HashSet<IntPtr>();
+        foreach (var bot in _bots.Values)
+        {
+            if (bot.Group == null || !bot.Owner || !UnRoles.Contains(bot.Role) || !bot.Player.HealthController.IsAlive) continue;
+            if (Vector3.Distance(bot.Player.Position, _me.Position) > inSight) continue;
+            near.Add(bot);
+            if (told.Contains(bot.Squad) || Physics.Linecast(Chest(bot.Player), Chest(_me), LayersThatHide)) continue;
+            told.Add(bot.Squad);
+            bot.Group.ReportAboutEnemy(me, EEnemyPartVisibleType.Sence, bot.Owner);
+        }
+        foreach (var bot in near)
+        {
+            if (!told.Contains(bot.Squad)) continue;
+            OtherMods.PointOut(bot.Owner, me);
+            bot.Owner.Steering.LookToPoint(Chest(_me));
+        }
     }
 
     // the soldiers' own rules can turn on the player too. one squad's enemy is everyone's enemy
@@ -414,6 +455,9 @@ internal sealed partial class UnRaid : IDisposable
             // a soldier keeps shooting at whoever he still remembers
             var me = _me.Cast<IPlayer>();
             for (int i = 0; i < bot.Group.MembersCount; i++) bot.Group.Member(i)?.Memory?.DeleteInfoAboutEnemy(me);
+            if (!OtherMods.HasSain) continue;
+            foreach (var soldier in _bots.Values)
+                if (soldier.Squad == bot.Squad && soldier.Owner) OtherMods.Forget(soldier.Owner, me);
         }
     }
 

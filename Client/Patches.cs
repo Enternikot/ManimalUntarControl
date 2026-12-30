@@ -39,6 +39,8 @@ internal sealed class BrainPatch : ModulePatch
     {
         if (!UnRoles.Contains(__state)) return;
         __instance._owner.Profile.Info.Settings.Role = __state;
+        // before ORBIT gets to look at him
+        OtherMods.KeepFromOrbit(__instance._owner);
         if (__state == UnRoles.Qrf && Chaser) DropFixedRoute(__instance.BaseBrain, __instance._owner);
     }
 
