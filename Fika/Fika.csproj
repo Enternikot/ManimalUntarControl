@@ -15,4 +15,18 @@
     <Reference Include="$(Interop)\*.dll" Private="false" />
     <Reference Include="$(GameRoot)\BepInEx\plugins\Fika\Fika.Core.dll" Private="false" />
   </ItemGroup>
+  <!-- a zip of its own, whoever plays without fika doesn't need it. dotnet build Fika/Fika.csproj -c Release -t:PackageModForDistribution -->
+  <Target Name="PackageModForDistribution" DependsOnTargets="Build">
+    <PropertyGroup>
+      <_Root>$(MSBuildThisFileDirectory)..\</_Root>
+      <_Stage>$(MSBuildProjectDirectory)\obj\Package</_Stage>
+      <_Zip>$(_Root)$(ModDisplayName).Fika-$(ModVersion).zip</_Zip>
+    </PropertyGroup>
+    <Error Condition="'$(Configuration)' != 'Release' Or '$(Testing)' == 'true'" Text="Package a Release build without the test commands." />
+    <Error Condition="Exists('$(_Zip)')" Text="$(_Zip) exists already. Bump ModVersion or move it away." />
+    <RemoveDir Directories="$(_Stage)" />
+    <Copy SourceFiles="$(TargetPath);$(_Root)LICENSE" DestinationFolder="$(_Stage)\BepInEx\plugins\$(ModDisplayName).Fika" />
+    <ZipDirectory SourceDirectory="$(_Stage)" DestinationFile="$(_Zip)" />
+    <Message Text="Packaged: $(_Zip)" Importance="high" />
+  </Target>
 </Project>
