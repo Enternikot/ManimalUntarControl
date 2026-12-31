@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- the main mod only lets this name in -->
+    <AssemblyName>Manimal-UntarControl.Fika</AssemblyName>
+    <RootNamespace>UntarControl.Fika</RootNamespace>
+    <Core>$(GameRoot)\BepInEx\core</Core>
+    <Interop>$(GameRoot)\BepInEx\interop</Interop>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Testing)' == 'true'">
+    <DefineConstants>$(DefineConstants);TESTING</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Client\Client.csproj" Private="false" />
+    <Reference Include="$(Core)\BepInEx.Core.dll;$(Core)\BepInEx.Unity.IL2CPP.dll;$(Core)\Il2CppInterop.Runtime.dll;$(Core)\0Harmony.dll" Private="false" />
+    <Reference Include="$(Interop)\*.dll" Private="false" />
+    <Reference Include="$(GameRoot)\BepInEx\plugins\Fika\Fika.Core.dll" Private="false" />
+  </ItemGroup>
+</Project>
