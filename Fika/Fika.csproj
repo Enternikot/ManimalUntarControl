@@ -3,6 +3,8 @@
     <!-- the main mod only lets this name in -->
     <AssemblyName>Manimal-UntarControl.Fika</AssemblyName>
     <RootNamespace>UntarControl.Fika</RootNamespace>
+    <!-- both have a BuildInfo of their own, the one in here wins -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
     <Core>$(GameRoot)\BepInEx\core</Core>
     <Interop>$(GameRoot)\BepInEx\interop</Interop>
   </PropertyGroup>
